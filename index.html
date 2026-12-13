@@ -23,9 +23,7 @@
       --radius: 12px;
       --shadow: 0 1px 3px rgba(15, 23, 42, 0.08), 0 1px 2px rgba(15, 23, 42, 0.05);
     }
-
     * { box-sizing: border-box; }
-
     body {
       margin: 0;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
@@ -33,7 +31,6 @@
       color: var(--text);
       line-height: 1.5;
     }
-
     header {
       background: var(--surface);
       border-bottom: 1px solid var(--border);
@@ -42,7 +39,6 @@
       z-index: 20;
       box-shadow: var(--shadow);
     }
-
     .header-inner {
       max-width: 1120px;
       margin: 0 auto;
@@ -53,356 +49,294 @@
       justify-content: space-between;
       gap: 12px;
     }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
-
-    .brand h1 {
-      margin: 0;
-      font-size: 1.25rem;
-      font-weight: 700;
-      letter-spacing: -0.01em;
-    }
-
+    .brand { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .brand h1 { margin: 0; font-size: 1.25rem; font-weight: 700; }
     .status-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 4px 10px;
-      border-radius: 999px;
-      font-size: 0.78rem;
-      font-weight: 600;
-      background: var(--warn-bg);
-      color: var(--warn);
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 4px 10px; border-radius: 999px; font-size: 0.78rem; font-weight: 600;
+      background: var(--warn-bg); color: var(--warn);
     }
-
-    .status-pill.connected {
-      background: var(--success-bg);
-      color: var(--success);
-    }
-
-    .status-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: currentColor;
-    }
-
-    .nav-tabs {
-      display: flex;
-      gap: 8px;
-      position: relative;
-      z-index: 30;
-    }
-
+    .status-pill.connected { background: var(--success-bg); color: var(--success); }
+    .status-dot { width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+    .nav-tabs { display: flex; gap: 8px; }
     .tab-btn {
-      border: 1px solid var(--border);
-      background: var(--surface-alt);
-      color: var(--text);
-      padding: 8px 16px;
-      border-radius: 8px;
-      font-size: 0.9rem;
-      font-weight: 600;
-      cursor: pointer;
-      touch-action: manipulation;
-      -webkit-tap-highlight-color: rgba(29, 78, 216, 0.2);
-      transition: all 0.15s ease;
+      border: 1px solid var(--border); background: var(--surface-alt); color: var(--text);
+      padding: 8px 16px; border-radius: 8px; font-size: 0.9rem; font-weight: 600; cursor: pointer;
     }
-
-    .tab-btn.active {
-      background: var(--primary);
-      color: #ffffff;
-      border-color: var(--primary);
-    }
-
-    main {
-      max-width: 1120px;
-      margin: 24px auto;
-      padding: 0 20px 48px;
-    }
-
+    .tab-btn.active { background: var(--primary); color: #ffffff; border-color: var(--primary); }
+    main { max-width: 1120px; margin: 24px auto; padding: 0 20px 48px; }
     .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 20px;
-      box-shadow: var(--shadow);
-      margin-bottom: 20px;
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 20px; box-shadow: var(--shadow); margin-bottom: 20px;
     }
-
-    .card h2 {
-      margin: 0 0 6px;
-      font-size: 1.1rem;
+    .card h2 { margin: 0 0 6px; font-size: 1.1rem; }
+    .card p.subtitle { margin: 0 0 18px; color: var(--muted); font-size: 0.9rem; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; }
+    .field { display: flex; flex-direction: column; gap: 6px; }
+    label { font-size: 0.84rem; font-weight: 600; color: #334155; }
+    input, select {
+      width: 100%; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 8px;
+      font-size: 0.92rem; font-family: inherit; background: #ffffff; color: var(--text);
     }
-
-    .card p.subtitle {
-      margin: 0 0 18px;
-      color: var(--muted);
-      font-size: 0.9rem;
-    }
-
-    .grid-2 {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-      gap: 14px;
-    }
-
-    .grid-3 {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-      gap: 14px;
-    }
-
-    .field {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-
-    label {
-      font-size: 0.84rem;
-      font-weight: 600;
-      color: #334155;
-    }
-
-    input, select, textarea {
-      width: 100%;
-      padding: 10px 12px;
-      border: 1px solid #cbd5e1;
-      border-radius: 8px;
-      font-size: 0.92rem;
-      font-family: inherit;
-      background: #ffffff;
-      color: var(--text);
-    }
-
-    input:focus, select:focus, textarea:focus {
-      outline: none;
-      border-color: var(--primary);
-      box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.12);
-    }
-
     .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      padding: 10px 16px;
-      border-radius: 8px;
-      font-size: 0.9rem;
-      font-weight: 600;
-      border: 1px solid transparent;
-      cursor: pointer;
-      touch-action: manipulation;
-      transition: all 0.15s ease;
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 10px 16px; border-radius: 8px; font-size: 0.9rem; font-weight: 600;
+      border: 1px solid transparent; cursor: pointer;
     }
-
-    .btn-primary {
-      background: var(--primary);
-      color: #ffffff;
-    }
-
-    .btn-primary:hover {
-      background: var(--primary-hover);
-    }
-
-    .btn-secondary {
-      background: var(--surface-alt);
-      color: var(--text);
-      border-color: #cbd5e1;
-    }
-
-    .btn-secondary:hover {
-      background: #f1f5f9;
-    }
-
-    .btn-success {
-      background: var(--success);
-      color: #ffffff;
-    }
-
-    .btn-sm {
-      padding: 6px 12px;
-      font-size: 0.82rem;
-    }
-
-    .actions-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-top: 16px;
-      align-items: center;
-    }
-
-    .banner {
-      padding: 12px 14px;
-      border-radius: 8px;
-      font-size: 0.88rem;
-      margin-top: 14px;
-      display: none;
-    }
-
+    .btn-primary { background: var(--primary); color: #ffffff; }
+    .btn-secondary { background: var(--surface-alt); color: var(--text); border-color: #cbd5e1; }
+    .btn-success { background: var(--success); color: #ffffff; }
+    .btn-sm { padding: 6px 12px; font-size: 0.82rem; }
+    .actions-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; align-items: center; }
+    .banner { padding: 12px 14px; border-radius: 8px; font-size: 0.88rem; margin-top: 14px; display: none; }
     .banner.show { display: block; }
     .banner.ok { background: var(--success-bg); color: var(--success); }
     .banner.warn { background: var(--warn-bg); color: var(--warn); }
     .banner.err { background: var(--danger-bg); color: var(--danger); }
-
-    .kpi-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
-      gap: 12px;
-      margin-bottom: 18px;
-    }
-
-    .kpi {
-      background: var(--surface-alt);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 14px;
-    }
-
-    .kpi .label {
-      font-size: 0.78rem;
-      color: var(--muted);
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.03em;
-    }
-
-    .kpi .val {
-      font-size: 1.4rem;
-      font-weight: 700;
-      margin-top: 4px;
-    }
-
-    .toolbar {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 14px;
-    }
-
-    .filter-group {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-    }
-
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-bottom: 18px; }
+    .kpi { background: var(--surface-alt); border: 1px solid var(--border); border-radius: 10px; padding: 14px; }
+    .kpi .label { font-size: 0.78rem; color: var(--muted); font-weight: 600; text-transform: uppercase; }
+    .kpi .val { font-size: 1.4rem; font-weight: 700; margin-top: 4px; }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+    .filter-group { display: flex; flex-wrap: wrap; gap: 6px; }
     .filter-btn {
-      padding: 6px 12px;
-      border-radius: 8px;
-      border: 1px solid #cbd5e1;
-      background: #ffffff;
-      color: var(--text);
-      font-size: 0.84rem;
-      font-weight: 600;
-      cursor: pointer;
+      padding: 6px 12px; border-radius: 8px; border: 1px solid #cbd5e1;
+      background: #ffffff; color: var(--text); font-size: 0.84rem; font-weight: 600; cursor: pointer;
     }
-
-    .filter-btn.active {
-      background: var(--primary);
-      color: #ffffff;
-      border-color: var(--primary);
-    }
-
-    .table-wrap {
-      overflow-x: auto;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-    }
-
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 0.86rem;
-      background: #ffffff;
-    }
-
-    th, td {
-      padding: 10px 12px;
-      text-align: left;
-      border-bottom: 1px solid var(--border);
-      white-space: nowrap;
-    }
-
-    th {
-      background: var(--surface-alt);
-      font-weight: 700;
-      color: #334155;
-    }
-
-    tr:last-child td { border-bottom: none; }
-
-    .empty-state {
-      text-align: center;
-      padding: 28px 16px;
-      color: var(--muted);
-      font-size: 0.9rem;
-    }
-
-    .pin-box {
-      max-width: 360px;
-      margin: 20px auto;
-      text-align: center;
-    }
-
+    .filter-btn.active { background: var(--primary); color: #ffffff; border-color: var(--primary); }
+    .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 10px; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.86rem; background: #ffffff; }
+    th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--border); white-space: nowrap; }
+    th { background: var(--surface-alt); font-weight: 700; color: #334155; }
+    .empty-state { text-align: center; padding: 28px 16px; color: var(--muted); font-size: 0.9rem; }
+    .pin-box { max-width: 360px; margin: 20px auto; text-align: center; }
     .hidden { display: none !important; }
-
-    code.inline {
-      background: #f1f5f9;
-      padding: 2px 6px;
-      border-radius: 5px;
-      font-size: 0.84em;
-    }
   </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <h1>Company Fleet</h1>
+        <span id="cloudBadge" class="status-pill">
+          <span class="status-dot"></span>
+          <span id="cloudBadgeText">Local / Ready</span>
+        </span>
+      </div>
+      <nav class="nav-tabs" aria-label="Primary Views">
+        <button id="tabDriverBtn" class="tab-btn active" type="button" onclick="showFleetTab('driver')">Driver Entry</button>
+        <button id="tabAdminBtn" class="tab-btn" type="button" onclick="showFleetTab('admin')">Admin</button>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section id="driverSection">
+      <div class="card">
+        <h2>Driver / Operator Daily Report</h2>
+        <p class="subtitle">Submit running hours, fuel/load details, and site logs. Syncs to Firebase Firestore when connected and saves locally as backup.</p>
+        <form id="reportForm" onsubmit="saveFleetReport(event)">
+          <div class="grid-3">
+            <div class="field">
+              <label for="reportDate">Date *</label>
+              <input id="reportDate" type="date" required />
+            </div>
+            <div class="field">
+              <label for="driverName">Driver / Operator Name *</label>
+              <input id="driverName" type="text" placeholder="e.g., Ramesh Kumar" required />
+            </div>
+            <div class="field">
+              <label for="vehicleNo">Vehicle / Equipment No. *</label>
+              <input id="vehicleNo" type="text" placeholder="e.g., TS09UA1234 / DG-250 / Hydra-14" required />
+            </div>
+          </div>
+
+          <div class="grid-3" style="margin-top: 14px;">
+            <div class="field">
+              <label for="siteLocation">Site / Location *</label>
+              <input id="siteLocation" type="text" placeholder="e.g., Hyderabad Site / NH-44" required />
+            </div>
+            <div class="field">
+              <label for="runningHours">Running Hours / Reading *</label>
+              <input id="runningHours" type="number" step="0.1" min="0" placeholder="e.g., 8.5" required />
+            </div>
+            <div class="field">
+              <label for="fuelLiters">Fuel Issued (Liters)</label>
+              <input id="fuelLiters" type="number" step="0.1" min="0" placeholder="e.g., 45.0" />
+            </div>
+          </div>
+
+          <div class="grid-2" style="margin-top: 14px;">
+            <div class="field">
+              <label for="loadStatus">Load / Status</label>
+              <select id="loadStatus">
+                <option value="Normal Load">Normal Load</option>
+                <option value="Optimal Load">Optimal Load</option>
+                <option value="High Load">High Load</option>
+                <option value="Maintenance / Idle">Maintenance / Idle</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="remarks">Remarks / Issues</label>
+              <input id="remarks" type="text" placeholder="Any breakdown, gear/load note, or trip remarks" />
+            </div>
+          </div>
+
+          <div class="actions-row">
+            <button id="submitReportBtn" type="submit" class="btn btn-primary">Submit Report</button>
+            <button id="clearFormBtn" type="reset" class="btn btn-secondary">Clear Form</button>
+          </div>
+          <div id="driverBanner" class="banner"></div>
+        </form>
+      </div>
+    </section>
+
+    <section id="adminSection" class="hidden">
+      <div id="pinGate" class="card pin-box">
+        <h2>Admin Access</h2>
+        <p class="subtitle">Enter Admin PIN to view live cloud reports, manage Firebase settings, and export CSV.</p>
+        <div class="field">
+          <label for="adminPinInput">PIN Code</label>
+          <input id="adminPinInput" type="password" inputmode="numeric" maxlength="8" placeholder="Enter PIN (default: 4829)" />
+        </div>
+        <div class="actions-row" style="justify-content: center;">
+          <button id="unlockAdminBtn" type="button" class="btn btn-primary" onclick="unlockFleetAdmin()">Unlock Admin</button>
+        </div>
+        <div id="pinBanner" class="banner"></div>
+      </div>
+
+      <div id="adminDashboard" class="hidden">
+        <div class="card">
+          <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px;">
+            <div>
+              <h2>Cloud Sync (Firebase Firestore)</h2>
+              <p class="subtitle" style="margin-bottom:0;">Pre-configured for project <strong>company-fleet</strong>. Click <strong>Save &amp; Connect Cloud</strong> to enable live sync.</p>
+            </div>
+            <button id="lockAdminBtn" type="button" class="btn btn-secondary btn-sm" onclick="lockFleetAdmin()">Lock Admin</button>
+          </div>
+
+          <div class="grid-3" style="margin-top: 16px;">
+            <div class="field"><label for="fbApiKey">apiKey</label><input id="fbApiKey" type="text" /></div>
+            <div class="field"><label for="fbAuthDomain">authDomain</label><input id="fbAuthDomain" type="text" /></div>
+            <div class="field"><label for="fbProjectId">projectId</label><input id="fbProjectId" type="text" /></div>
+            <div class="field"><label for="fbStorageBucket">storageBucket</label><input id="fbStorageBucket" type="text" /></div>
+            <div class="field"><label for="fbMessagingSenderId">messagingSenderId</label><input id="fbMessagingSenderId" type="text" /></div>
+            <div class="field"><label for="fbAppId">appId</label><input id="fbAppId" type="text" /></div>
+            <div class="field"><label for="fbMeasurementId">measurementId</label><input id="fbMeasurementId" type="text" /></div>
+          </div>
+
+          <div class="actions-row">
+            <button id="saveConnectBtn" type="button" class="btn btn-primary" onclick="connectFleetCloud(true)">Save &amp; Connect Cloud</button>
+            <button id="refreshBtn" type="button" class="btn btn-secondary" onclick="refreshFleetReports()">Refresh Now</button>
+          </div>
+          <div id="cloudBanner" class="banner"></div>
+        </div>
+
+        <div class="card">
+          <h2>Fleet Reports &amp; CSV Export</h2>
+          <p class="subtitle">Filter reports by All, Daily, Weekly, or Monthly and export CSV for Excel.</p>
+
+          <div class="kpi-grid">
+            <div class="kpi"><div class="label">Filtered Reports</div><div id="kpiCount" class="val">0</div></div>
+            <div class="kpi"><div class="label">Total Running Hours</div><div id="kpiHours" class="val">0.0</div></div>
+            <div class="kpi"><div class="label">Total Fuel (L)</div><div id="kpiFuel" class="val">0.0</div></div>
+          </div>
+
+          <div class="toolbar">
+            <div class="filter-group">
+              <button id="filterAll" class="filter-btn active" type="button" onclick="setFleetFilter('all')">All</button>
+              <button id="filterDaily" class="filter-btn" type="button" onclick="setFleetFilter('daily')">Daily</button>
+              <button id="filterWeekly" class="filter-btn" type="button" onclick="setFleetFilter('weekly')">Weekly</button>
+              <button id="filterMonthly" class="filter-btn" type="button" onclick="setFleetFilter('monthly')">Monthly</button>
+            </div>
+            <div class="filter-group">
+              <input id="searchInput" type="text" placeholder="Search driver, vehicle, site..." style="width:210px; padding:7px 10px;" oninput="renderFleetTable()" />
+              <button id="exportCsvBtn" type="button" class="btn btn-success btn-sm" onclick="exportFleetCsv()">Export CSV</button>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Driver / Operator</th>
+                  <th>Vehicle / Equip.</th>
+                  <th>Site</th>
+                  <th>Running Hrs</th>
+                  <th>Fuel (L)</th>
+                  <th>Status</th>
+                  <th>Remarks</th>
+                  <th>Source</th>
+                </tr>
+              </thead>
+              <tbody id="reportsTbody">
+                <tr><td colspan="9" class="empty-state">No reports available yet.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
   <script>
-<script>
-  (function () {
-    function openAdminDashboard() {
-      var inp = document.getElementById("adminPinInput");
-      var banner = document.getElementById("pinBanner");
-      var pin = inp ? String(inp.value || "").replace(/\D/g, "") : "";
-      if (pin === "4829") {
-        window.__fleetAdminUnlocked = true;
-        var gate = document.getElementById("pinGate");
-        var dash = document.getElementById("adminDashboard");
-        var sec = document.getElementById("adminSection");
-        if (sec) sec.classList.remove("hidden");
-        if (gate) gate.classList.add("hidden");
-        if (dash) dash.classList.remove("hidden");
-        if (banner) {
-          banner.className = "banner";
-          banner.textContent = "";
+    var FLEET_FB_DEFAULT = {
+      apiKey: "AIzaSyAg3hRNMb131KahQp_UJQPhEvZhL1NeGm4",
+      authDomain: "company-fleet.firebaseapp.com",
+      projectId: "company-fleet",
+      storageBucket: "company-fleet.firebasestorage.app",
+      messagingSenderId: "1085260379658",
+      appId: "1:1085260379658:web:53b9d155b8dd73061691f3",
+      measurementId: "G-755PGGJ2Q2"
+    };
+    var FLEET_PIN = "4829";
+    var FLEET_DB = null;
+    var FLEET_UNSUB = null;
+    var FLEET_LOCAL = [];
+    var FLEET_CLOUD = [];
+    var FLEET_FILTER = "all";
+    var FLEET_UNLOCKED = false;
+
+    function getLocalFleetList() {
+      try {
+        var raw = window.localStorage.getItem("company_fleet_reports_v1");
+        if (raw) {
+          var arr = JSON.parse(raw);
+          if (Array.isArray(arr)) return arr;
         }
-        if (typeof window.__fleetRenderNow === "function") {
-          window.__fleetRenderNow();
-        }
-      } else if (banner) {
-        banner.className = "banner show err";
-        banner.textContent = "PIN తప్పుగా ఉంది. దయచేసి 4829 ఎంటర్ చేయండి.";
-      }
+      } catch (e) {}
+      return FLEET_LOCAL;
     }
 
-    var btn = document.getElementById("unlockAdminBtn");
-    if (btn) {
-      btn.setAttribute("type", "button");
-      btn.onclick = function (e) {
-        if (e) e.preventDefault();
-        openAdminDashboard();
-      };
+    function setLocalFleetList(arr) {
+      FLEET_LOCAL = arr;
+      try {
+        window.localStorage.setItem("company_fleet_reports_v1", JSON.stringify(arr));
+      } catch (e) {}
     }
-    window.fleetDirectUnlock = openAdminDashboard;
-  })();
-</script>
-  
-    
-    function fleetDirectTab(mode) {
+
+    function showFleetBanner(id, type, msg) {
+      var el = document.getElementById(id);
+      if (!el) return;
+      if (!msg) {
+        el.className = "banner";
+        el.textContent = "";
+        return;
+      }
+      el.className = "banner show " + type;
+      el.textContent = msg;
+    }
+
+    function setFleetBadge(ok, text) {
+      var pill = document.getElementById("cloudBadge");
+      var lbl = document.getElementById("cloudBadgeText");
+      if (lbl) lbl.textContent = text;
+      if (pill) pill.classList.toggle("connected", !!ok);
+    }
+
+    function showFleetTab(mode) {
       var isDriver = mode === "driver";
       var dSec = document.getElementById("driverSection");
       var aSec = document.getElementById("adminSection");
@@ -412,34 +346,287 @@
       if (aSec) aSec.classList.toggle("hidden", isDriver);
       if (dBtn) dBtn.classList.toggle("active", isDriver);
       if (aBtn) aBtn.classList.toggle("active", !isDriver);
+
       if (!isDriver) {
-        var pGate = document.getElementById("pinGate");
-        var pInp = document.getElementById("adminPinInput");
-        if (pGate && !window.__fleetAdminUnlocked) pGate.classList.remove("hidden");
-        if (pInp && !window.__fleetAdminUnlocked) {
-          setTimeout(function () { try { pInp.focus(); } catch (e) {} }, 50);
+        var gate = document.getElementById("pinGate");
+        var dash = document.getElementById("adminDashboard");
+        if (FLEET_UNLOCKED) {
+          if (gate) gate.classList.add("hidden");
+          if (dash) dash.classList.remove("hidden");
+          renderFleetTable();
+        } else {
+          if (gate) gate.classList.remove("hidden");
+          if (dash) dash.classList.add("hidden");
         }
       }
     }
 
-    function fleetDirectUnlock() {
+    function unlockFleetAdmin() {
       var inp = document.getElementById("adminPinInput");
-      var banner = document.getElementById("pinBanner");
-      var val = inp ? String(inp.value || "").replace(/\s+/g, "") : "";
-      if (val === "4829") {
-        window.__fleetAdminUnlocked = true;
+      var code = inp ? String(inp.value || "").replace(/\s+/g, "") : "";
+      if (code === FLEET_PIN) {
+        FLEET_UNLOCKED = true;
         var gate = document.getElementById("pinGate");
         var dash = document.getElementById("adminDashboard");
         if (gate) gate.classList.add("hidden");
         if (dash) dash.classList.remove("hidden");
-        if (banner) {
-          banner.className = "banner";
-          banner.textContent = "";
-        }
-        if (typeof window.__fleetRenderNow === "function") {
-          window.__fleetRenderNow();
-        }
-      } else if (banner) {
-        banner.className = "banner show err";
-        banner.textContent = "PIN తప్పుగా ఉంది. సర
-          
+        showFleetBanner("pinBanner", "", "");
+        renderFleetTable();
+      } else {
+        showFleetBanner("pinBanner", "err", "PIN తప్పుగా ఉంది. సరైన PIN 4829 ఎంటర్ చేయండి.");
+      }
+    }
+
+    function lockFleetAdmin() {
+      FLEET_UNLOCKED = false;
+      var inp = document.getElementById("adminPinInput");
+      if (inp) inp.value = "";
+      var gate = document.getElementById("pinGate");
+      var dash = document.getElementById("adminDashboard");
+      if (dash) dash.classList.add("hidden");
+      if (gate) gate.classList.remove("hidden");
+    }
+
+    function getConfigFromInputs() {
+      return {
+        apiKey: (document.getElementById("fbApiKey").value || "").trim(),
+        authDomain: (document.getElementById("fbAuthDomain").value || "").trim(),
+        projectId: (document.getElementById("fbProjectId").value || "").trim(),
+        storageBucket: (document.getElementById("fbStorageBucket").value || "").trim(),
+        messagingSenderId: (document.getElementById("fbMessagingSenderId").value || "").trim(),
+        appId: (document.getElementById("fbAppId").value || "").trim(),
+        measurementId: (document.getElementById("fbMeasurementId").value || "").trim()
+      };
+    }
+
+    function fillConfigInputs(cfg) {
+      document.getElementById("fbApiKey").value = cfg.apiKey || "";
+      document.getElementById("fbAuthDomain").value = cfg.authDomain || "";
+      document.getElementById("fbProjectId").value = cfg.projectId || "";
+      document.getElementById("fbStorageBucket").value = cfg.storageBucket || "";
+      document.getElementById("fbMessagingSenderId").value = cfg.messagingSenderId || "";
+      document.getElementById("fbAppId").value = cfg.appId || "";
+      document.getElementById("fbMeasurementId").value = cfg.measurementId || "";
+    }
+
+    function connectFleetCloud(notify) {
+      var cfg = getConfigFromInputs();
+      try { window.localStorage.setItem("company_fleet_firebase_config_v1", JSON.stringify(cfg)); } catch (e) {}
+
+      if (!window.firebase || !window.firebase.firestore) {
+        setFleetBadge(false, "Local / Ready");
+        if (notify) showFleetBanner("cloudBanner", "warn", "Local backup active. Firebase SDK not loaded.");
+        return;
+      }
+
+      try {
+        var name = "fleet-app-" + (cfg.projectId || "default");
+        var app;
+        try { app = window.firebase.app(name); } catch (e) { app = window.firebase.initializeApp(cfg, name); }
+        FLEET_DB = app.firestore();
+        if (FLEET_UNSUB) { try { FLEET_UNSUB(); } catch (e) {} }
+
+        FLEET_UNSUB = FLEET_DB.collection("fleet_reports").orderBy("createdAt", "desc").onSnapshot(
+          function (snap) {
+            FLEET_CLOUD = snap.docs.map(function (d) {
+              var obj = d.data() || {};
+              obj._source = "Cloud";
+              return obj;
+            });
+            setFleetBadge(true, "Cloud Live (" + cfg.projectId + ")");
+            if (FLEET_UNLOCKED) renderFleetTable();
+          },
+          function (err) {
+            setFleetBadge(false, "Cloud Rule Check");
+            if (notify) showFleetBanner("cloudBanner", "warn", "Firestore permission/rule check: " + err.message);
+          }
+        );
+
+        setFleetBadge(true, "Cloud Live (" + cfg.projectId + ")");
+        if (notify) showFleetBanner("cloudBanner", "ok", "Connected to Firebase project " + cfg.projectId + ".");
+      } catch (err) {
+        setFleetBadge(false, "Local / Ready");
+        if (notify) showFleetBanner("cloudBanner", "warn", "Local mode active: " + err.message);
+      }
+    }
+
+    function refreshFleetReports() {
+      if (!FLEET_DB) {
+        renderFleetTable();
+        showFleetBanner("cloudBanner", "warn", "Showing local backup reports.");
+        return;
+      }
+      FLEET_DB.collection("fleet_reports").orderBy("createdAt", "desc").get().then(function (snap) {
+        FLEET_CLOUD = snap.docs.map(function (d) {
+          var obj = d.data() || {};
+          obj._source = "Cloud";
+          return obj;
+        });
+        renderFleetTable();
+        showFleetBanner("cloudBanner", "ok", "Refreshed " + FLEET_CLOUD.length + " cloud report(s).");
+      }).catch(function (err) {
+        showFleetBanner("cloudBanner", "err", "Refresh failed: " + err.message);
+      });
+    }
+
+    function saveFleetReport(ev) {
+      if (ev && ev.preventDefault) ev.preventDefault();
+      var item = {
+        reportDate: document.getElementById("reportDate").value,
+        driverName: (document.getElementById("driverName").value || "").trim(),
+        vehicleNo: (document.getElementById("vehicleNo").value || "").trim(),
+        siteLocation: (document.getElementById("siteLocation").value || "").trim(),
+        runningHours: parseFloat(document.getElementById("runningHours").value) || 0,
+        fuelLiters: parseFloat(document.getElementById("fuelLiters").value) || 0,
+        loadStatus: document.getElementById("loadStatus").value,
+        remarks: (document.getElementById("remarks").value || "").trim(),
+        createdAt: Date.now(),
+        _source: "Local"
+      };
+
+      var updated = [item].concat(getLocalFleetList());
+      setLocalFleetList(updated);
+
+      if (FLEET_DB) {
+        FLEET_DB.collection("fleet_reports").add({
+          reportDate: item.reportDate,
+          driverName: item.driverName,
+          vehicleNo: item.vehicleNo,
+          siteLocation: item.siteLocation,
+          runningHours: item.runningHours,
+          fuelLiters: item.fuelLiters,
+          loadStatus: item.loadStatus,
+          remarks: item.remarks,
+          createdAt: item.createdAt
+        }).then(function () {
+          showFleetBanner("driverBanner", "ok", "Report submitted and synced to Firebase Cloud!");
+        }).catch(function (err) {
+          showFleetBanner("driverBanner", "warn", "Saved locally; cloud sync error: " + err.message);
+        });
+      } else {
+        showFleetBanner("driverBanner", "ok", "Report saved locally! Open Admin to view or connect Cloud.");
+      }
+
+      document.getElementById("reportForm").reset();
+      var d = new Date();
+      document.getElementById("reportDate").value = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+      if (FLEET_UNLOCKED) renderFleetTable();
+    }
+
+    function setFleetFilter(f) {
+      FLEET_FILTER = f;
+      ["all", "daily", "weekly", "monthly"].forEach(function (k) {
+        var b = document.getElementById("filter" + k.charAt(0).toUpperCase() + k.slice(1));
+        if (b) b.classList.toggle("active", k === f);
+      });
+      renderFleetTable();
+    }
+
+    function matchDateRange(ds, f) {
+      if (f === "all" || !ds) return true;
+      var p = ds.split("-");
+      if (p.length !== 3) return true;
+      var dt = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
+      var now = new Date();
+      var today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      if (f === "daily") return dt.getTime() === today.getTime();
+      if (f === "weekly") {
+        var w = new Date(today);
+        w.setDate(today.getDate() - 6);
+        return dt >= w && dt <= today;
+      }
+      if (f === "monthly") return dt.getFullYear() === today.getFullYear() && dt.getMonth() === today.getMonth();
+      return true;
+    }
+
+    function getActiveRows() {
+      var list = (FLEET_DB && FLEET_CLOUD.length > 0) ? FLEET_CLOUD : getLocalFleetList();
+      var q = ((document.getElementById("searchInput") || {}).value || "").trim().toLowerCase();
+      return list.filter(function (r) {
+        if (!matchDateRange(r.reportDate, FLEET_FILTER)) return false;
+        if (!q) return true;
+        var blob = [r.driverName, r.vehicleNo, r.siteLocation, r.loadStatus, r.remarks].join(" ").toLowerCase();
+        return blob.indexOf(q) !== -1;
+      });
+    }
+
+    function esc(s) {
+      return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+
+    function renderFleetTable() {
+      var rows = getActiveRows();
+      var hrs = 0, fuel = 0;
+      for (var i = 0; i < rows.length; i++) {
+        hrs += Number(rows[i].runningHours) || 0;
+        fuel += Number(rows[i].fuelLiters) || 0;
+      }
+      document.getElementById("kpiCount").textContent = String(rows.length);
+      document.getElementById("kpiHours").textContent = hrs.toFixed(1);
+      document.getElementById("kpiFuel").textContent = fuel.toFixed(1);
+
+      var tb = document.getElementById("reportsTbody");
+      if (!tb) return;
+      if (!rows.length) {
+        tb.innerHTML = '<tr><td colspan="9" class="empty-state">No reports match the selected filter (' + FLEET_FILTER + ').</td></tr>';
+        return;
+      }
+      tb.innerHTML = rows.map(function (r) {
+        return "<tr><td>" + esc(r.reportDate) + "</td><td>" + esc(r.driverName) + "</td><td>" + esc(r.vehicleNo) + "</td><td>" + esc(r.siteLocation) + "</td><td>" + (Number(r.runningHours) || 0).toFixed(1) + "</td><td>" + (Number(r.fuelLiters) || 0).toFixed(1) + "</td><td>" + esc(r.loadStatus) + "</td><td>" + esc(r.remarks) + "</td><td>" + esc(r._source || (FLEET_DB ? "Cloud" : "Local")) + "</td></tr>";
+      }).join("");
+    }
+
+    function exportFleetCsv() {
+      var rows = getActiveRows();
+      if (!rows.length) {
+        alert("No reports to export.");
+        return;
+      }
+      var headers = ["Date", "Driver / Operator", "Vehicle / Equipment No.", "Site / Location", "Running Hours", "Fuel (Liters)", "Status", "Remarks"];
+      var out = [headers.join(",")];
+      for (var i = 0; i < rows.length; i++) {
+        var r = rows[i];
+        var vals = [r.reportDate, r.driverName, r.vehicleNo, r.siteLocation, (Number(r.runningHours) || 0).toFixed(1), (Number(r.fuelLiters) || 0).toFixed(1), r.loadStatus, r.remarks];
+        out.push(vals.map(function (v) {
+          var s = String(v == null ? "" : v);
+          return (s.indexOf(",") !== -1 || s.indexOf('"') !== -1 || s.indexOf("\n") !== -1) ? '"' + s.replace(/"/g, '""') + '"' : s;
+        }).join(","));
+      }
+      var blob = new Blob(["\ufeff" + out.join("\n")], { type: "text/csv;charset=utf-8;" });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement("a");
+      a.href = url;
+      a.download = "company_fleet_" + FLEET_FILTER + ".csv";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    (function initFleetApp() {
+      FLEET_LOCAL = getLocalFleetList();
+      var now = new Date();
+      var dInp = document.getElementById("reportDate");
+      if (dInp && !dInp.value) {
+        dInp.value = now.getFullYear() + "-" + String(now.getMonth() + 1).padStart(2, "0") + "-" + String(now.getDate()).padStart(2, "0");
+      }
+      var cfg = Object.assign({}, FLEET_FB_DEFAULT);
+      try {
+        var savedCfg = window.localStorage.getItem("company_fleet_firebase_config_v1");
+        if (savedCfg) cfg = Object.assign({}, cfg, JSON.parse(savedCfg));
+      } catch (e) {}
+      fillConfigInputs(cfg);
+
+      var s1 = document.createElement("script");
+      s1.src = "https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js";
+      s1.onload = function () {
+        var s2 = document.createElement("script");
+        s2.src = "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js";
+        s2.onload = function () { connectFleetCloud(false); };
+        document.body.appendChild(s2);
+      };
+      document.body.appendChild(s1);
+    })();
+  </script>
+</body>
+</html>
