@@ -1,0 +1,23 @@
+{
+  "name": "Company Fleet",
+  "short_name": "Company Fleet",
+  "description": "Driver daily report, odometer, running hours, service alerts & cloud sync",
+  "start_url": "/company-fleet/",
+  "scope": "/company-fleet/",
+  "display": "standalone",
+  "background_color": "#f4f6f9",
+  "theme_color": "#1d4ed8",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "https://cdn-icons-png.flaticon.com/512/741/741407.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "https://cdn-icons-png.flaticon.com/512/741/741407.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
