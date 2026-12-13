@@ -90,11 +90,11 @@
     .btn-success { background: var(--success); color: #ffffff; }
     .btn-sm { padding: 6px 12px; font-size: 0.82rem; }
     .actions-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; align-items: center; }
-    .banner { padding: 12px 14px; border-radius: 8px; font-size: 0.88rem; margin-top: 14px; display: none; }
+    .banner { padding: 12px 14px; border-radius: 8px; font-size: 0.9rem; font-weight: 600; margin-top: 14px; display: none; }
     .banner.show { display: block; }
-    .banner.ok { background: var(--success-bg); color: var(--success); }
-    .banner.warn { background: var(--warn-bg); color: var(--warn); }
-    .banner.err { background: var(--danger-bg); color: var(--danger); }
+    .banner.ok { background: var(--success-bg); color: var(--success); border: 1px solid #86efac; }
+    .banner.warn { background: var(--warn-bg); color: var(--warn); border: 1px solid #fde68a; }
+    .banner.err { background: var(--danger-bg); color: var(--danger); border: 1px solid #fca5a5; }
     .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-bottom: 18px; }
     .kpi { background: var(--surface-alt); border: 1px solid var(--border); border-radius: 10px; padding: 14px; }
     .kpi .label { font-size: 0.78rem; color: var(--muted); font-weight: 600; text-transform: uppercase; }
@@ -115,49 +115,192 @@
     .hidden { display: none !important; }
   </style>
   <script>
-    var FLEET_UNLOCKED = false;
+    window.FLEET_UNLOCKED = false;
+    window.FLEET_FILTER = "all";
+    window.FLEET_MEM_LIST = [];
+
+    function fleetSetBanner(id, type, text) {
+      var el = document.getElementById(id);
+      if (!el) return;
+      if (!text) {
+        el.className = "banner";
+        el.textContent = "";
+        return;
+      }
+      el.className = "banner show " + type;
+      el.textContent = text;
+    }
+
+    function fleetReadLocal() {
+      try {
+        var raw = window.localStorage.getItem("company_fleet_reports_v1");
+        if (raw) {
+          var parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) {
+            window.FLEET_MEM_LIST = parsed;
+            return parsed;
+          }
+        }
+      } catch (e) {}
+      return window.FLEET_MEM_LIST || [];
+    }
+
+    function fleetWriteLocal(list) {
+      window.FLEET_MEM_LIST = list;
+      try {
+        window.localStorage.setItem("company_fleet_reports_v1", JSON.stringify(list));
+      } catch (e) {}
+    }
+
     function showFleetTab(mode) {
       var isDriver = mode === "driver";
-      document.getElementById("driverSection").classList.toggle("hidden", !isDriver);
-      document.getElementById("adminSection").classList.toggle("hidden", isDriver);
-      document.getElementById("tabDriverBtn").classList.toggle("active", isDriver);
-      document.getElementById("tabAdminBtn").classList.toggle("active", !isDriver);
+      var dSec = document.getElementById("driverSection");
+      var aSec = document.getElementById("adminSection");
+      var dBtn = document.getElementById("tabDriverBtn");
+      var aBtn = document.getElementById("tabAdminBtn");
+      if (dSec) dSec.classList.toggle("hidden", !isDriver);
+      if (aSec) aSec.classList.toggle("hidden", isDriver);
+      if (dBtn) dBtn.classList.toggle("active", isDriver);
+      if (aBtn) aBtn.classList.toggle("active", !isDriver);
       if (!isDriver) {
-        document.getElementById("pinGate").classList.toggle("hidden", FLEET_UNLOCKED);
-        document.getElementById("adminDashboard").classList.toggle("hidden", !FLEET_UNLOCKED);
-        if (FLEET_UNLOCKED && typeof renderFleetTable === "function") {
+        var gate = document.getElementById("pinGate");
+        var dash = document.getElementById("adminDashboard");
+        if (gate) gate.classList.toggle("hidden", !!window.FLEET_UNLOCKED);
+        if (dash) dash.classList.toggle("hidden", !window.FLEET_UNLOCKED);
+        if (window.FLEET_UNLOCKED && typeof renderFleetTable === "function") {
           renderFleetTable();
         }
       }
     }
+
     function unlockFleetAdmin() {
-      var val = (document.getElementById("adminPinInput").value || "").trim();
-      var banner = document.getElementById("pinBanner");
+      var inp = document.getElementById("adminPinInput");
+      var val = inp ? String(inp.value || "").replace(/\s+/g, "") : "";
       if (val === "4829") {
-        FLEET_UNLOCKED = true;
-        document.getElementById("pinGate").classList.add("hidden");
-        document.getElementById("adminDashboard").classList.remove("hidden");
-        banner.className = "banner";
-        banner.textContent = "";
+        window.FLEET_UNLOCKED = true;
+        var gate = document.getElementById("pinGate");
+        var dash = document.getElementById("adminDashboard");
+        if (gate) gate.classList.add("hidden");
+        if (dash) dash.classList.remove("hidden");
+        fleetSetBanner("pinBanner", "", "");
         if (typeof renderFleetTable === "function") {
           renderFleetTable();
         }
       } else {
-        banner.className = "banner show err";
-        banner.textContent = "Wrong PIN. Enter 4829";
+        fleetSetBanner("pinBanner", "err", "Wrong PIN. Enter 4829");
       }
     }
+
     function lockFleetAdmin() {
-      FLEET_UNLOCKED = false;
-      document.getElementById("adminPinInput").value = "";
-      document.getElementById("adminDashboard").classList.add("hidden");
-      document.getElementById("pinGate").classList.remove("hidden");
+      window.FLEET_UNLOCKED = false;
+      var inp = document.getElementById("adminPinInput");
+      if (inp) inp.value = "";
+      var dash = document.getElementById("adminDashboard");
+      var gate = document.getElementById("pinGate");
+      if (dash) dash.classList.add("hidden");
+      if (gate) gate.classList.remove("hidden");
     }
+
     function updateOdoTotal() {
-      var s = parseFloat(document.getElementById("odoStart").value);
-      var e = parseFloat(document.getElementById("odoEnd").value);
+      var sEl = document.getElementById("odoStart");
+      var eEl = document.getElementById("odoEnd");
+      var tEl = document.getElementById("odoTotal");
+      var s = sEl ? parseFloat(sEl.value) : NaN;
+      var e = eEl ? parseFloat(eEl.value) : NaN;
       var diff = (!isNaN(s) && !isNaN(e) && e > s) ? (e - s) : 0;
-      document.getElementById("odoTotal").value = diff.toFixed(1);
+      if (tEl) tEl.value = diff.toFixed(1);
+    }
+
+    function fleetTodayStr() {
+      var d = new Date();
+      return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+    }
+
+    function saveFleetReport(ev) {
+      if (ev && typeof ev.preventDefault === "function") {
+        ev.preventDefault();
+      }
+      var dateEl = document.getElementById("reportDate");
+      var drvEl = document.getElementById("driverName");
+      var vehEl = document.getElementById("vehicleNo");
+      var siteEl = document.getElementById("siteLocation");
+      var hrsEl = document.getElementById("runningHours");
+      var fuelEl = document.getElementById("fuelLiters");
+      var odoSEl = document.getElementById("odoStart");
+      var odoEEl = document.getElementById("odoEnd");
+      var statEl = document.getElementById("loadStatus");
+      var remEl = document.getElementById("remarks");
+
+      var drv = drvEl ? String(drvEl.value || "").trim() : "";
+      var veh = vehEl ? String(vehEl.value || "").trim() : "";
+      var site = siteEl ? String(siteEl.value || "").trim() : "";
+      var hrs = hrsEl ? (parseFloat(hrsEl.value) || 0) : 0;
+
+      if (!drv || !veh || !site) {
+        fleetSetBanner("driverBanner", "err", "Please fill Date, Driver Name, Vehicle No., Site, and Running Hours.");
+        return false;
+      }
+
+      var sNum = odoSEl ? (parseFloat(odoSEl.value) || 0) : 0;
+      var eNum = odoEEl ? (parseFloat(odoEEl.value) || 0) : 0;
+      var tKm = (eNum > sNum) ? (eNum - sNum) : 0;
+
+      var item = {
+        reportDate: (dateEl && dateEl.value) ? dateEl.value : fleetTodayStr(),
+        driverName: drv,
+        vehicleNo: veh,
+        siteLocation: site,
+        odoStart: sNum,
+        odoEnd: eNum,
+        totalKm: tKm,
+        runningHours: hrs,
+        fuelLiters: fuelEl ? (parseFloat(fuelEl.value) || 0) : 0,
+        loadStatus: statEl ? statEl.value : "Normal Load",
+        remarks: remEl ? String(remEl.value || "").trim() : "",
+        createdAt: Date.now(),
+        _source: "Local"
+      };
+
+      var currentList = fleetReadLocal();
+      fleetWriteLocal([item].concat(currentList));
+
+      fleetSetBanner("driverBanner", "ok", "Saved! Report for " + drv + " (" + veh + ") saved successfully.");
+
+      if (window.FLEET_DB && typeof window.FLEET_DB.collection === "function") {
+        window.FLEET_DB.collection("fleet_reports").add({
+          reportDate: item.reportDate,
+          driverName: item.driverName,
+          vehicleNo: item.vehicleNo,
+          siteLocation: item.siteLocation,
+          odoStart: item.odoStart,
+          odoEnd: item.odoEnd,
+          totalKm: item.totalKm,
+          runningHours: item.runningHours,
+          fuelLiters: item.fuelLiters,
+          loadStatus: item.loadStatus,
+          remarks: item.remarks,
+          createdAt: item.createdAt
+        }).then(function () {
+          fleetSetBanner("driverBanner", "ok", "Saved & synced to Firebase Cloud! (" + drv + " - " + veh + ")");
+        }).catch(function () {
+          fleetSetBanner("driverBanner", "ok", "Saved locally! (" + drv + " - " + veh + ")");
+        });
+      }
+
+      if (drvEl) drvEl.value = "";
+      if (vehEl) vehEl.value = "";
+      if (siteEl) siteEl.value = "";
+      if (hrsEl) hrsEl.value = "";
+      if (fuelEl) fuelEl.value = "";
+      if (odoSEl) odoSEl.value = "";
+      if (odoEEl) odoEEl.value = "";
+      if (remEl) remEl.value = "";
+      updateOdoTotal();
+
+      if (window.FLEET_UNLOCKED && typeof renderFleetTable === "function") {
+        renderFleetTable();
+      }
+      return false;
     }
   </script>
 </head>
@@ -183,7 +326,7 @@
       <div class="card">
         <h2>Driver / Operator Daily Report</h2>
         <p class="subtitle">Submit running hours, odometer readings, fuel/load details, and site logs. Syncs to Firebase Firestore when connected and saves locally as backup.</p>
-        <form id="reportForm" onsubmit="saveFleetReport(event)">
+        <form id="reportForm" action="javascript:void(0);" onsubmit="return saveFleetReport(event);">
           <div class="grid-3">
             <div class="field">
               <label for="reportDate">Date *</label>
@@ -246,7 +389,7 @@
           </div>
 
           <div class="actions-row">
-            <button id="submitReportBtn" type="submit" class="btn btn-primary">Submit Report</button>
+            <button id="submitReportBtn" type="submit" class="btn btn-primary" onclick="return saveFleetReport(event);">Submit Report</button>
             <button id="clearFormBtn" type="reset" class="btn btn-secondary" onclick="setTimeout(updateOdoTotal, 20)">Clear Form</button>
           </div>
           <div id="driverBanner" class="banner"></div>
@@ -296,125 +439,4 @@
         </div>
 
         <div class="card">
-          <h2>Fleet Reports &amp; CSV Export</h2>
-          <p class="subtitle">Filter reports by All, Daily, Weekly, or Monthly and export CSV for Excel.</p>
-
-          <div class="kpi-grid">
-            <div class="kpi"><div class="label">Filtered Reports</div><div id="kpiCount" class="val">0</div></div>
-            <div class="kpi"><div class="label">Total Running Hours</div><div id="kpiHours" class="val">0.0</div></div>
-            <div class="kpi"><div class="label">Total Fuel (L)</div><div id="kpiFuel" class="val">0.0</div></div>
-            <div class="kpi"><div class="label">Total Distance (KM)</div><div id="kpiKm" class="val">0.0</div></div>
-          </div>
-
-          <div class="toolbar">
-            <div class="filter-group">
-              <button id="filterAll" class="filter-btn active" type="button" onclick="setFleetFilter('all')">All</button>
-              <button id="filterDaily" class="filter-btn" type="button" onclick="setFleetFilter('daily')">Daily</button>
-              <button id="filterWeekly" class="filter-btn" type="button" onclick="setFleetFilter('weekly')">Weekly</button>
-              <button id="filterMonthly" class="filter-btn" type="button" onclick="setFleetFilter('monthly')">Monthly</button>
-            </div>
-            <div class="filter-group">
-              <input id="searchInput" type="text" placeholder="Search driver, vehicle, site..." style="width:210px; padding:7px 10px;" oninput="renderFleetTable()" />
-              <button id="exportCsvBtn" type="button" class="btn btn-success btn-sm" onclick="exportFleetCsv()">Export CSV</button>
-            </div>
-          </div>
-
-          <div class="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>Date</th>
-                  <th>Driver / Operator</th>
-                  <th>Vehicle / Equip.</th>
-                  <th>Site</th>
-                  <th>Odo Start</th>
-                  <th>Odo Close</th>
-                  <th>Total KM</th>
-                  <th>Running Hrs</th>
-                  <th>Fuel (L)</th>
-                  <th>Status</th>
-                  <th>Remarks</th>
-                  <th>Source</th>
-                </tr>
-              </thead>
-              <tbody id="reportsTbody">
-                <tr><td colspan="12" class="empty-state">No reports available yet.</td></tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </div>
-    </section>
-  </main>
-
-  <script>
-    var FLEET_FB_DEFAULT = {
-      apiKey: "AIzaSyAg3hRNMb131KahQp_UJQPhEvZhL1NeGm4",
-      authDomain: "company-fleet.firebaseapp.com",
-      projectId: "company-fleet",
-      storageBucket: "company-fleet.firebasestorage.app",
-      messagingSenderId: "1085260379658",
-      appId: "1:1085260379658:web:53b9d155b8dd73061691f3",
-      measurementId: "G-755PGGJ2Q2"
-    };
-    var FLEET_DB = null;
-    var FLEET_UNSUB = null;
-    var FLEET_LOCAL = [];
-    var FLEET_CLOUD = [];
-    var FLEET_FILTER = "all";
-
-    function getLocalFleetList() {
-      try {
-        var raw = window.localStorage.getItem("company_fleet_reports_v1");
-        if (raw) {
-          var arr = JSON.parse(raw);
-          if (Array.isArray(arr)) return arr;
-        }
-      } catch (e) {}
-      return FLEET_LOCAL;
-    }
-
-    function setLocalFleetList(arr) {
-      FLEET_LOCAL = arr;
-      try {
-        window.localStorage.setItem("company_fleet_reports_v1", JSON.stringify(arr));
-      } catch (e) {}
-    }
-
-    function showFleetBanner(id, type, msg) {
-      var el = document.getElementById(id);
-      if (!el) return;
-      el.className = msg ? ("banner show " + type) : "banner";
-      el.textContent = msg || "";
-    }
-
-    function setFleetBadge(ok, text) {
-      var pill = document.getElementById("cloudBadge");
-      var lbl = document.getElementById("cloudBadgeText");
-      if (lbl) lbl.textContent = text;
-      if (pill) pill.classList.toggle("connected", !!ok);
-    }
-
-    function getConfigFromInputs() {
-      return {
-        apiKey: (document.getElementById("fbApiKey").value || "").trim(),
-        authDomain: (document.getElementById("fbAuthDomain").value || "").trim(),
-        projectId: (document.getElementById("fbProjectId").value || "").trim(),
-        storageBucket: (document.getElementById("fbStorageBucket").value || "").trim(),
-        messagingSenderId: (document.getElementById("fbMessagingSenderId").value || "").trim(),
-        appId: (document.getElementById("fbAppId").value || "").trim(),
-        measurementId: (document.getElementById("fbMeasurementId").value || "").trim()
-      };
-    }
-
-    function fillConfigInputs(cfg) {
-      document.getElementById("fbApiKey").value = cfg.apiKey || "";
-      document.getElementById("fbAuthDomain").value = cfg.authDomain || "";
-      document.getElementById("fbProjectId").value = cfg.projectId || "";
-      document.getElementById("fbStorageBucket").value = cfg.storageBucket || "";
-      document.getElementById("fbMessagingSenderId").value = cfg.messagingSenderId || "";
-      document.getElementById("fbAppId").value = cfg.appId || "";
-      document.getElementById("fbMeasurementId").value = cfg.measurementId || "";
-    }
-
-    func
+          <h2>Fleet Reports &amp; CSV Export</
