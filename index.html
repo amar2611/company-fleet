@@ -114,6 +114,52 @@
     .pin-box { max-width: 360px; margin: 20px auto; text-align: center; }
     .hidden { display: none !important; }
   </style>
+  <script>
+    var FLEET_UNLOCKED = false;
+    function showFleetTab(mode) {
+      var isDriver = mode === "driver";
+      document.getElementById("driverSection").classList.toggle("hidden", !isDriver);
+      document.getElementById("adminSection").classList.toggle("hidden", isDriver);
+      document.getElementById("tabDriverBtn").classList.toggle("active", isDriver);
+      document.getElementById("tabAdminBtn").classList.toggle("active", !isDriver);
+      if (!isDriver) {
+        document.getElementById("pinGate").classList.toggle("hidden", FLEET_UNLOCKED);
+        document.getElementById("adminDashboard").classList.toggle("hidden", !FLEET_UNLOCKED);
+        if (FLEET_UNLOCKED && typeof renderFleetTable === "function") {
+          renderFleetTable();
+        }
+      }
+    }
+    function unlockFleetAdmin() {
+      var val = (document.getElementById("adminPinInput").value || "").trim();
+      var banner = document.getElementById("pinBanner");
+      if (val === "4829") {
+        FLEET_UNLOCKED = true;
+        document.getElementById("pinGate").classList.add("hidden");
+        document.getElementById("adminDashboard").classList.remove("hidden");
+        banner.className = "banner";
+        banner.textContent = "";
+        if (typeof renderFleetTable === "function") {
+          renderFleetTable();
+        }
+      } else {
+        banner.className = "banner show err";
+        banner.textContent = "Wrong PIN. Enter 4829";
+      }
+    }
+    function lockFleetAdmin() {
+      FLEET_UNLOCKED = false;
+      document.getElementById("adminPinInput").value = "";
+      document.getElementById("adminDashboard").classList.add("hidden");
+      document.getElementById("pinGate").classList.remove("hidden");
+    }
+    function updateOdoTotal() {
+      var s = parseFloat(document.getElementById("odoStart").value);
+      var e = parseFloat(document.getElementById("odoEnd").value);
+      var diff = (!isNaN(s) && !isNaN(e) && e > s) ? (e - s) : 0;
+      document.getElementById("odoTotal").value = diff.toFixed(1);
+    }
+  </script>
 </head>
 <body>
   <header>
@@ -179,7 +225,7 @@
             </div>
             <div class="field">
               <label for="odoTotal">Total Distance (KM)</label>
-              <input id="odoTotal" type="text" readonly placeholder="0.0" value="0.0" />
+              <input id="odoTotal" type="text" readonly value="0.0" />
             </div>
           </div>
 
@@ -311,30 +357,11 @@
       appId: "1:1085260379658:web:53b9d155b8dd73061691f3",
       measurementId: "G-755PGGJ2Q2"
     };
-    var FLEET_PIN = "4829";
     var FLEET_DB = null;
     var FLEET_UNSUB = null;
     var FLEET_LOCAL = [];
     var FLEET_CLOUD = [];
     var FLEET_FILTER = "all";
-    var FLEET_UNLOCKED = false;
-
-    function computeOdoKm(startVal, endVal) {
-      var s = parseFloat(startVal);
-      var e = parseFloat(endVal);
-      if (isNaN(s) || isNaN(e)) return 0;
-      var diff = e - s;
-      return diff > 0 ? diff : 0;
-    }
-
-    function updateOdoTotal() {
-      var sEl = document.getElementById("odoStart");
-      var eEl = document.getElementById("odoEnd");
-      var tEl = document.getElementById("odoTotal");
-      if (!tEl) return;
-      var km = computeOdoKm(sEl ? sEl.value : "", eEl ? eEl.value : "");
-      tEl.value = km.toFixed(1);
-    }
 
     function getLocalFleetList() {
       try {
@@ -357,13 +384,8 @@
     function showFleetBanner(id, type, msg) {
       var el = document.getElementById(id);
       if (!el) return;
-      if (!msg) {
-        el.className = "banner";
-        el.textContent = "";
-        return;
-      }
-      el.className = "banner show " + type;
-      el.textContent = msg;
+      el.className = msg ? ("banner show " + type) : "banner";
+      el.textContent = msg || "";
     }
 
     function setFleetBadge(ok, text) {
@@ -371,57 +393,6 @@
       var lbl = document.getElementById("cloudBadgeText");
       if (lbl) lbl.textContent = text;
       if (pill) pill.classList.toggle("connected", !!ok);
-    }
-
-    function showFleetTab(mode) {
-      var isDriver = mode === "driver";
-      var dSec = document.getElementById("driverSection");
-      var aSec = document.getElementById("adminSection");
-      var dBtn = document.getElementById("tabDriverBtn");
-      var aBtn = document.getElementById("tabAdminBtn");
-      if (dSec) dSec.classList.toggle("hidden", !isDriver);
-      if (aSec) aSec.classList.toggle("hidden", isDriver);
-      if (dBtn) dBtn.classList.toggle("active", isDriver);
-      if (aBtn) aBtn.classList.toggle("active", !isDriver);
-
-      if (!isDriver) {
-        var gate = document.getElementById("pinGate");
-        var dash = document.getElementById("adminDashboard");
-        if (FLEET_UNLOCKED) {
-          if (gate) gate.classList.add("hidden");
-          if (dash) dash.classList.remove("hidden");
-          renderFleetTable();
-        } else {
-          if (gate) gate.classList.remove("hidden");
-          if (dash) dash.classList.add("hidden");
-        }
-      }
-    }
-
-    function unlockFleetAdmin() {
-      var inp = document.getElementById("adminPinInput");
-      var code = inp ? String(inp.value || "").replace(/\s+/g, "") : "";
-      if (code === FLEET_PIN) {
-        FLEET_UNLOCKED = true;
-        var gate = document.getElementById("pinGate");
-        var dash = document.getElementById("adminDashboard");
-        if (gate) gate.classList.add("hidden");
-        if (dash) dash.classList.remove("hidden");
-        showFleetBanner("pinBanner", "", "");
-        renderFleetTable();
-      } else {
-        showFleetBanner("pinBanner", "err", "PIN తప్పుగా ఉంది. సరైన PIN 4829 ఎంటర్ చేయండి.");
-      }
-    }
-
-    function lockFleetAdmin() {
-      FLEET_UNLOCKED = false;
-      var inp = document.getElementById("adminPinInput");
-      if (inp) inp.value = "";
-      var gate = document.getElementById("pinGate");
-      var dash = document.getElementById("adminDashboard");
-      if (dash) dash.classList.add("hidden");
-      if (gate) gate.classList.remove("hidden");
     }
 
     function getConfigFromInputs() {
@@ -432,4 +403,18 @@
         storageBucket: (document.getElementById("fbStorageBucket").value || "").trim(),
         messagingSenderId: (document.getElementById("fbMessagingSenderId").value || "").trim(),
         appId: (document.getElementById("fbAppId").value || "").trim(),
-        measurementId: (docu
+        measurementId: (document.getElementById("fbMeasurementId").value || "").trim()
+      };
+    }
+
+    function fillConfigInputs(cfg) {
+      document.getElementById("fbApiKey").value = cfg.apiKey || "";
+      document.getElementById("fbAuthDomain").value = cfg.authDomain || "";
+      document.getElementById("fbProjectId").value = cfg.projectId || "";
+      document.getElementById("fbStorageBucket").value = cfg.storageBucket || "";
+      document.getElementById("fbMessagingSenderId").value = cfg.messagingSenderId || "";
+      document.getElementById("fbAppId").value = cfg.appId || "";
+      document.getElementById("fbMeasurementId").value = cfg.measurementId || "";
+    }
+
+    func
