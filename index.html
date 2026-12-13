@@ -1,0 +1,1144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Company Fleet — Driver & Admin Cloud App</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --text: #0f172a;
+      --muted: #64748b;
+      --primary: #1d4ed8;
+      --primary-hover: #1e40af;
+      --success: #15803d;
+      --success-bg: #dcfce7;
+      --warn: #b45309;
+      --warn-bg: #fef3c7;
+      --danger: #b91c1c;
+      --danger-bg: #fee2e2;
+      --border: #e2e8f0;
+      --radius: 12px;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.08), 0 1px 2px rgba(15, 23, 42, 0.05);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      box-shadow: var(--shadow);
+    }
+
+    .header-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 14px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      background: var(--warn-bg);
+      color: var(--warn);
+    }
+
+    .status-pill.connected {
+      background: var(--success-bg);
+      color: var(--success);
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    .nav-tabs {
+      display: flex;
+      gap: 8px;
+    }
+
+    .tab-btn {
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      padding: 8px 16px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: rgba(29, 78, 216, 0.2);
+      transition: all 0.15s ease;
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+
+    main {
+      max-width: 1120px;
+      margin: 24px auto;
+      padding: 0 20px 48px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+      margin-bottom: 20px;
+    }
+
+    .card h2 {
+      margin: 0 0 6px;
+      font-size: 1.1rem;
+    }
+
+    .card p.subtitle {
+      margin: 0 0 18px;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 14px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 14px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    label {
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: #334155;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 0.92rem;
+      font-family: inherit;
+      background: #ffffff;
+      color: var(--text);
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.12);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      border: 1px solid transparent;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: all 0.15s ease;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-secondary {
+      background: var(--surface-alt);
+      color: var(--text);
+      border-color: #cbd5e1;
+    }
+
+    .btn-secondary:hover {
+      background: #f1f5f9;
+    }
+
+    .btn-success {
+      background: var(--success);
+      color: #ffffff;
+    }
+
+    .btn-sm {
+      padding: 6px 12px;
+      font-size: 0.82rem;
+    }
+
+    .actions-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 16px;
+      align-items: center;
+    }
+
+    .banner {
+      padding: 12px 14px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      margin-top: 14px;
+      display: none;
+    }
+
+    .banner.show { display: block; }
+    .banner.ok { background: var(--success-bg); color: var(--success); }
+    .banner.warn { background: var(--warn-bg); color: var(--warn); }
+    .banner.err { background: var(--danger-bg); color: var(--danger); }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .kpi {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+    }
+
+    .kpi .label {
+      font-size: 0.78rem;
+      color: var(--muted);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .kpi .val {
+      font-size: 1.4rem;
+      font-weight: 700;
+      margin-top: 4px;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .filter-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .filter-btn {
+      padding: 6px 12px;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: var(--text);
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .filter-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.86rem;
+      background: #ffffff;
+    }
+
+    th, td {
+      padding: 10px 12px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    th {
+      background: var(--surface-alt);
+      font-weight: 700;
+      color: #334155;
+    }
+
+    tr:last-child td { border-bottom: none; }
+
+    .empty-state {
+      text-align: center;
+      padding: 28px 16px;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .pin-box {
+      max-width: 360px;
+      margin: 20px auto;
+      text-align: center;
+    }
+
+    .hidden { display: none !important; }
+
+    code.inline {
+      background: #f1f5f9;
+      padding: 2px 6px;
+      border-radius: 5px;
+      font-size: 0.84em;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <h1>Company Fleet</h1>
+        <span id="cloudBadge" class="status-pill">
+          <span class="status-dot"></span>
+          <span id="cloudBadgeText">Local / Ready</span>
+        </span>
+      </div>
+      <nav class="nav-tabs" aria-label="Primary Views">
+        <button id="tabDriverBtn" class="tab-btn active" type="button">Driver Entry</button>
+        <button id="tabAdminBtn" class="tab-btn" type="button">Admin</button>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- DRIVER ENTRY VIEW -->
+    <section id="driverSection">
+      <div class="card">
+        <h2>Driver / Operator Daily Report</h2>
+        <p class="subtitle">Submit running hours, fuel/load details, and site logs. Syncs to Firebase Firestore when connected and saves locally as backup.</p>
+
+        <form id="reportForm">
+          <div class="grid-3">
+            <div class="field">
+              <label for="reportDate">Date *</label>
+              <input id="reportDate" type="date" required />
+            </div>
+            <div class="field">
+              <label for="driverName">Driver / Operator Name *</label>
+              <input id="driverName" type="text" placeholder="e.g., Ramesh Kumar" required />
+            </div>
+            <div class="field">
+              <label for="vehicleNo">Vehicle / Equipment No. *</label>
+              <input id="vehicleNo" type="text" placeholder="e.g., TS09UA1234 / DG-250 / Hydra-14" required />
+            </div>
+          </div>
+
+          <div class="grid-3" style="margin-top: 14px;">
+            <div class="field">
+              <label for="siteLocation">Site / Location *</label>
+              <input id="siteLocation" type="text" placeholder="e.g., Hyderabad Site / NH-44" required />
+            </div>
+            <div class="field">
+              <label for="runningHours">Running Hours / Reading *</label>
+              <input id="runningHours" type="number" step="0.1" min="0" placeholder="e.g., 8.5" required />
+            </div>
+            <div class="field">
+              <label for="fuelLiters">Fuel Issued (Liters)</label>
+              <input id="fuelLiters" type="number" step="0.1" min="0" placeholder="e.g., 45.0" />
+            </div>
+          </div>
+
+          <div class="grid-2" style="margin-top: 14px;">
+            <div class="field">
+              <label for="loadStatus">Load / Status</label>
+              <select id="loadStatus">
+                <option value="Normal Load">Normal Load</option>
+                <option value="Optimal Load">Optimal Load</option>
+                <option value="High Load">High Load</option>
+                <option value="Maintenance / Idle">Maintenance / Idle</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="remarks">Remarks / Issues</label>
+              <input id="remarks" type="text" placeholder="Any breakdown, gear/load note, or trip remarks" />
+            </div>
+          </div>
+
+          <div class="actions-row">
+            <button id="submitReportBtn" type="submit" class="btn btn-primary">Submit Report</button>
+            <button id="clearFormBtn" type="reset" class="btn btn-secondary">Clear Form</button>
+          </div>
+
+          <div id="driverBanner" class="banner"></div>
+        </form>
+      </div>
+    </section>
+
+    <!-- ADMIN VIEW -->
+    <section id="adminSection" class="hidden">
+      <div id="pinGate" class="card pin-box">
+        <h2>Admin Access</h2>
+        <p class="subtitle">Enter Admin PIN to view live cloud reports, manage Firebase settings, and export CSV.</p>
+        <div class="field">
+          <label for="adminPinInput">PIN Code</label>
+          <input id="adminPinInput" type="password" inputmode="numeric" maxlength="8" placeholder="Enter PIN (default: 4829)" />
+        </div>
+        <div class="actions-row" style="justify-content: center;">
+          <button id="unlockAdminBtn" type="button" class="btn btn-primary">Unlock Admin</button>
+        </div>
+        <div id="pinBanner" class="banner"></div>
+      </div>
+
+      <div id="adminDashboard" class="hidden">
+        <!-- Cloud Sync Config Card -->
+        <div class="card">
+          <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px;">
+            <div>
+              <h2>Cloud Sync (Firebase Firestore)</h2>
+              <p class="subtitle" style="margin-bottom:0;">Pre-configured for project <code class="inline">company-fleet</code>. Click <strong>Save &amp; Connect Cloud</strong> to enable live sync across devices.</p>
+            </div>
+            <button id="lockAdminBtn" type="button" class="btn btn-secondary btn-sm">Lock Admin</button>
+          </div>
+
+          <div class="grid-3" style="margin-top: 16px;">
+            <div class="field">
+              <label for="fbApiKey">apiKey</label>
+              <input id="fbApiKey" type="text" />
+            </div>
+            <div class="field">
+              <label for="fbAuthDomain">authDomain</label>
+              <input id="fbAuthDomain" type="text" />
+            </div>
+            <div class="field">
+              <label for="fbProjectId">projectId</label>
+              <input id="fbProjectId" type="text" />
+            </div>
+            <div class="field">
+              <label for="fbStorageBucket">storageBucket</label>
+              <input id="fbStorageBucket" type="text" />
+            </div>
+            <div class="field">
+              <label for="fbMessagingSenderId">messagingSenderId</label>
+              <input id="fbMessagingSenderId" type="text" />
+            </div>
+            <div class="field">
+              <label for="fbAppId">appId</label>
+              <input id="fbAppId" type="text" />
+            </div>
+            <div class="field">
+              <label for="fbMeasurementId">measurementId (optional)</label>
+              <input id="fbMeasurementId" type="text" />
+            </div>
+          </div>
+
+          <div class="actions-row">
+            <button id="saveConnectBtn" type="button" class="btn btn-primary">Save &amp; Connect Cloud</button>
+            <button id="refreshBtn" type="button" class="btn btn-secondary">Refresh Now</button>
+          </div>
+          <div id="cloudBanner" class="banner"></div>
+        </div>
+
+        <!-- Reports & Export Card -->
+        <div class="card">
+          <h2>Fleet Reports &amp; CSV Export</h2>
+          <p class="subtitle">Filter reports by Daily, Weekly, or Monthly range and download CSV for Excel.</p>
+
+          <div class="kpi-grid">
+            <div class="kpi">
+              <div class="label">Filtered Reports</div>
+              <div id="kpiCount" class="val">0</div>
+            </div>
+            <div class="kpi">
+              <div class="label">Total Running Hours</div>
+              <div id="kpiHours" class="val">0.0</div>
+            </div>
+            <div class="kpi">
+              <div class="label">Total Fuel (L)</div>
+              <div id="kpiFuel" class="val">0.0</div>
+            </div>
+          </div>
+
+          <div class="toolbar">
+            <div class="filter-group" role="group" aria-label="Period Filters">
+              <button id="filterAll" class="filter-btn active" type="button">All</button>
+              <button id="filterDaily" class="filter-btn" type="button">Daily</button>
+              <button id="filterWeekly" class="filter-btn" type="button">Weekly</button>
+              <button id="filterMonthly" class="filter-btn" type="button">Monthly</button>
+            </div>
+
+            <div class="filter-group">
+              <input id="searchInput" type="text" placeholder="Search driver, vehicle, site..." style="width:210px; padding:7px 10px;" />
+              <button id="exportCsvBtn" type="button" class="btn btn-success btn-sm">Export CSV</button>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Driver / Operator</th>
+                  <th>Vehicle / Equip.</th>
+                  <th>Site</th>
+                  <th>Running Hrs</th>
+                  <th>Fuel (L)</th>
+                  <th>Status</th>
+                  <th>Remarks</th>
+                  <th>Source</th>
+                </tr>
+              </thead>
+              <tbody id="reportsTbody">
+                <tr><td colspan="9" class="empty-state">No reports available yet.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      const DEFAULT_FIREBASE_CONFIG = {
+        apiKey: "AIzaSyAg3hRNMb131KahQp_UJQPhEvZhL1NeGm4",
+        authDomain: "company-fleet.firebaseapp.com",
+        projectId: "company-fleet",
+        storageBucket: "company-fleet.firebasestorage.app",
+        messagingSenderId: "1085260379658",
+        appId: "1:1085260379658:web:53b9d155b8dd73061691f3",
+        measurementId: "G-755PGGJ2Q2"
+      };
+
+      const ADMIN_PIN = "4829";
+      const LOCAL_REPORTS_KEY = "company_fleet_reports_v1";
+      const LOCAL_CONFIG_KEY = "company_fleet_firebase_config_v1";
+      const COLLECTION_NAME = "fleet_reports";
+
+      let memoryReports = [];
+      let memoryConfig = null;
+      let db = null;
+      let unsubscribeSnapshot = null;
+      let isAdminUnlocked = false;
+      let activePeriodFilter = "all";
+      let cloudReports = [];
+      let localReports = loadLocalReports();
+
+      function safeStorageGet(key) {
+        try {
+          return window.localStorage.getItem(key);
+        } catch (e) {
+          return null;
+        }
+      }
+
+      function safeStorageSet(key, val) {
+        try {
+          window.localStorage.setItem(key, val);
+          return true;
+        } catch (e) {
+          return false;
+        }
+      }
+
+      function loadLocalReports() {
+        try {
+          const raw = safeStorageGet(LOCAL_REPORTS_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed)) {
+              memoryReports = parsed;
+              return parsed;
+            }
+          }
+        } catch (e) {}
+        return memoryReports;
+      }
+
+      function saveLocalReports(list) {
+        memoryReports = list;
+        localReports = list;
+        safeStorageSet(LOCAL_REPORTS_KEY, JSON.stringify(list));
+      }
+
+      function loadSavedConfig() {
+        if (memoryConfig) return Object.assign({}, DEFAULT_FIREBASE_CONFIG, memoryConfig);
+        try {
+          const raw = safeStorageGet(LOCAL_CONFIG_KEY);
+          if (raw) {
+            memoryConfig = JSON.parse(raw);
+            return Object.assign({}, DEFAULT_FIREBASE_CONFIG, memoryConfig);
+          }
+        } catch (e) {}
+        return Object.assign({}, DEFAULT_FIREBASE_CONFIG);
+      }
+
+      function populateConfigInputs(cfg) {
+        const fields = {
+          fbApiKey: cfg.apiKey,
+          fbAuthDomain: cfg.authDomain,
+          fbProjectId: cfg.projectId,
+          fbStorageBucket: cfg.storageBucket,
+          fbMessagingSenderId: cfg.messagingSenderId,
+          fbAppId: cfg.appId,
+          fbMeasurementId: cfg.measurementId
+        };
+        Object.keys(fields).forEach(function (id) {
+          const el = document.getElementById(id);
+          if (el) el.value = fields[id] || "";
+        });
+      }
+
+      function setBadge(connected, text) {
+        const badge = document.getElementById("cloudBadge");
+        const label = document.getElementById("cloudBadgeText");
+        if (label) label.textContent = text;
+        if (badge) {
+          if (connected) badge.classList.add("connected");
+          else badge.classList.remove("connected");
+        }
+      }
+
+      function showBanner(elId, type, message) {
+        const el = document.getElementById(elId);
+        if (!el) return;
+        if (!message) {
+          el.className = "banner";
+          el.textContent = "";
+          return;
+        }
+        el.className = "banner show " + type;
+        el.textContent = message;
+      }
+
+      function getTodayStr() {
+        const d = new Date();
+        const yyyy = d.getFullYear();
+        const mm = String(d.getMonth() + 1).padStart(2, "0");
+        const dd = String(d.getDate()).padStart(2, "0");
+        return yyyy + "-" + mm + "-" + dd;
+      }
+
+      function setDefaultDate(force) {
+        const dateInput = document.getElementById("reportDate");
+        if (dateInput && (force || !dateInput.value)) {
+          dateInput.value = getTodayStr();
+        }
+      }
+
+      function switchTab(tab) {
+        const isDriver = tab === "driver";
+        const driverSec = document.getElementById("driverSection");
+        const adminSec = document.getElementById("adminSection");
+        const driverBtn = document.getElementById("tabDriverBtn");
+        const adminBtn = document.getElementById("tabAdminBtn");
+
+        if (driverSec) {
+          if (isDriver) driverSec.classList.remove("hidden");
+          else driverSec.classList.add("hidden");
+        }
+        if (adminSec) {
+          if (isDriver) adminSec.classList.add("hidden");
+          else adminSec.classList.remove("hidden");
+        }
+        if (driverBtn) {
+          if (isDriver) driverBtn.classList.add("active");
+          else driverBtn.classList.remove("active");
+        }
+        if (adminBtn) {
+          if (!isDriver) adminBtn.classList.add("active");
+          else adminBtn.classList.remove("active");
+        }
+
+        if (!isDriver) {
+          const pinGate = document.getElementById("pinGate");
+          const adminDash = document.getElementById("adminDashboard");
+          if (isAdminUnlocked) {
+            if (pinGate) pinGate.classList.add("hidden");
+            if (adminDash) adminDash.classList.remove("hidden");
+            renderReports();
+          } else {
+            if (pinGate) pinGate.classList.remove("hidden");
+            if (adminDash) adminDash.classList.add("hidden");
+            const pinInput = document.getElementById("adminPinInput");
+            if (pinInput) {
+              setTimeout(function () {
+                try { pinInput.focus(); } catch (e) {}
+              }, 40);
+            }
+          }
+        }
+      }
+
+      function unlockAdmin() {
+        const pinInput = document.getElementById("adminPinInput");
+        const pin = pinInput ? pinInput.value.trim() : "";
+        if (pin === ADMIN_PIN) {
+          isAdminUnlocked = true;
+          const pinGate = document.getElementById("pinGate");
+          const adminDash = document.getElementById("adminDashboard");
+          if (pinGate) pinGate.classList.add("hidden");
+          if (adminDash) adminDash.classList.remove("hidden");
+          showBanner("pinBanner", "ok", "");
+          renderReports();
+        } else {
+          showBanner("pinBanner", "err", "PIN తప్పుగా ఉంది. డిఫాల్ట్ PIN: 4829");
+        }
+      }
+
+      function lockAdmin() {
+        isAdminUnlocked = false;
+        const pinInput = document.getElementById("adminPinInput");
+        if (pinInput) pinInput.value = "";
+        const adminDash = document.getElementById("adminDashboard");
+        const pinGate = document.getElementById("pinGate");
+        if (adminDash) adminDash.classList.add("hidden");
+        if (pinGate) pinGate.classList.remove("hidden");
+      }
+
+      function connectFirebase(cfg, showFeedback) {
+        if (!cfg.apiKey || !cfg.projectId || !cfg.appId) {
+          setBadge(false, "Config Incomplete");
+          if (showFeedback) showBanner("cloudBanner", "warn", "Please fill apiKey, projectId, and appId.");
+          return;
+        }
+        if (!window.firebase || !window.firebase.firestore) {
+          setBadge(false, "Local / Ready");
+          if (showFeedback) showBanner("cloudBanner", "warn", "Local mode active. Check internet connection if Firebase SDK is blocked.");
+          return;
+        }
+
+        try {
+          const appName = "company-fleet-app-" + (cfg.projectId || "default");
+          let app;
+          try {
+            app = window.firebase.app(appName);
+          } catch (e) {
+            app = window.firebase.initializeApp(cfg, appName);
+          }
+          db = app.firestore();
+
+          if (unsubscribeSnapshot) {
+            try { unsubscribeSnapshot(); } catch (e) {}
+            unsubscribeSnapshot = null;
+          }
+
+          unsubscribeSnapshot = db
+            .collection(COLLECTION_NAME)
+            .orderBy("createdAt", "desc")
+            .onSnapshot(
+              function (snapshot) {
+                cloudReports = snapshot.docs.map(function (doc) {
+                  return Object.assign({ id: doc.id, _source: "Cloud" }, doc.data());
+                });
+                setBadge(true, "Cloud Live (" + cfg.projectId + ")");
+                if (isAdminUnlocked) renderReports();
+              },
+              function (err) {
+                setBadge(false, "Cloud Rule / Permission Check");
+                if (showFeedback) {
+                  showBanner("cloudBanner", "warn", "Connected to Firebase, but reading Firestore failed: " + err.message);
+                }
+              }
+            );
+
+          setBadge(true, "Cloud Live (" + cfg.projectId + ")");
+          if (showFeedback) {
+            showBanner("cloudBanner", "ok", 'Connected to Firebase project "' + cfg.projectId + '". Live sync is active.');
+          }
+        } catch (err) {
+          db = null;
+          setBadge(false, "Local / Ready");
+          if (showFeedback) {
+            showBanner("cloudBanner", "warn", "Local backup active (" + err.message + ")");
+          }
+        }
+      }
+
+      function saveAndConnectFirebase() {
+        const cfg = {
+          apiKey: document.getElementById("fbApiKey").value.trim(),
+          authDomain: document.getElementById("fbAuthDomain").value.trim(),
+          projectId: document.getElementById("fbProjectId").value.trim(),
+          storageBucket: document.getElementById("fbStorageBucket").value.trim(),
+          messagingSenderId: document.getElementById("fbMessagingSenderId").value.trim(),
+          appId: document.getElementById("fbAppId").value.trim(),
+          measurementId: document.getElementById("fbMeasurementId").value.trim()
+        };
+        memoryConfig = cfg;
+        safeStorageSet(LOCAL_CONFIG_KEY, JSON.stringify(cfg));
+        connectFirebase(cfg, true);
+      }
+
+      function refreshReports() {
+        if (!db) {
+          renderReports();
+          showBanner("cloudBanner", "warn", "Showing local backup reports. Click Save & Connect Cloud for live Firestore.");
+          return;
+        }
+        db.collection(COLLECTION_NAME)
+          .orderBy("createdAt", "desc")
+          .get()
+          .then(function (snap) {
+            cloudReports = snap.docs.map(function (doc) {
+              return Object.assign({ id: doc.id, _source: "Cloud" }, doc.data());
+            });
+            renderReports();
+            showBanner("cloudBanner", "ok", "Refreshed " + cloudReports.length + " cloud report(s).");
+          })
+          .catch(function (err) {
+            showBanner("cloudBanner", "err", "Refresh failed: " + err.message);
+          });
+      }
+
+      function handleReportSubmit(event) {
+        if (event && typeof event.preventDefault === "function") event.preventDefault();
+        const entry = {
+          reportDate: document.getElementById("reportDate").value || getTodayStr(),
+          driverName: document.getElementById("driverName").value.trim(),
+          vehicleNo: document.getElementById("vehicleNo").value.trim(),
+          siteLocation: document.getElementById("siteLocation").value.trim(),
+          runningHours: parseFloat(document.getElementById("runningHours").value) || 0,
+          fuelLiters: parseFloat(document.getElementById("fuelLiters").value) || 0,
+          loadStatus: document.getElementById("loadStatus").value,
+          remarks: document.getElementById("remarks").value.trim(),
+          createdAt: Date.now(),
+          _source: "Local"
+        };
+
+        saveLocalReports([entry].concat(localReports));
+
+        if (db) {
+          db.collection(COLLECTION_NAME)
+            .add({
+              reportDate: entry.reportDate,
+              driverName: entry.driverName,
+              vehicleNo: entry.vehicleNo,
+              siteLocation: entry.siteLocation,
+              runningHours: entry.runningHours,
+              fuelLiters: entry.fuelLiters,
+              loadStatus: entry.loadStatus,
+              remarks: entry.remarks,
+              createdAt: entry.createdAt
+            })
+            .then(function () {
+              showBanner("driverBanner", "ok", "Report submitted and synced to Firebase Cloud!");
+            })
+            .catch(function (err) {
+              showBanner("driverBanner", "warn", "Saved locally, but cloud sync failed: " + err.message);
+            });
+        } else {
+          showBanner("driverBanner", "ok", "Report saved locally! Click Admin above to view or connect Cloud.");
+        }
+
+        try { document.getElementById("reportForm").reset(); } catch (e) {}
+        setDefaultDate(true);
+        if (isAdminUnlocked) renderReports();
+      }
+
+      function getMergedReports() {
+        if (db && cloudReports.length > 0) return cloudReports;
+        if (localReports && localReports.length > 0) return localReports;
+        return db ? cloudReports : localReports;
+      }
+
+      function matchesPeriod(reportDateStr, period) {
+        if (period === "all" || !reportDateStr) return true;
+        const parts = reportDateStr.split("-");
+        if (parts.length !== 3) return true;
+        const repDate = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+        const now = new Date();
+        const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+
+        if (period === "daily") return repDate.getTime() === todayStart.getTime();
+        if (period === "weekly") {
+          const sevenDaysAgo = new Date(todayStart);
+          sevenDaysAgo.setDate(todayStart.getDate() - 6);
+          return repDate >= sevenDaysAgo && repDate <= todayStart;
+        }
+        if (period === "monthly") {
+          return repDate.getFullYear() === todayStart.getFullYear() && repDate.getMonth() === todayStart.getMonth();
+        }
+        return true;
+      }
+
+      function getFilteredReports() {
+        const searchEl = document.getElementById("searchInput");
+        const search = searchEl ? searchEl.value.trim().toLowerCase() : "";
+        return getMergedReports().filter(function (r) {
+          if (!matchesPeriod(r.reportDate, activePeriodFilter)) return false;
+          if (!search) return true;
+          const hay = [r.driverName, r.vehicleNo, r.siteLocation, r.loadStatus, r.remarks].join(" ").toLowerCase();
+          return hay.indexOf(search) !== -1;
+        });
+      }
+
+      function setPeriodFilter(period) {
+        activePeriodFilter = period;
+        ["all", "daily", "weekly", "monthly"].forEach(function (p) {
+          const btnId = "filter" + p.charAt(0).toUpperCase() + p.slice(1);
+          const btn = document.getElementById(btnId);
+          if (btn) btn.classList.toggle("active", p === period);
+        });
+        renderReports();
+      }
+
+      function escapeHtml(str) {
+        return String(str == null ? "" : str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function renderReports() {
+        const rows = getFilteredReports();
+        const tbody = document.getElementById("reportsTbody");
+
+        const totalHours = rows.reduce(function (acc, r) { return acc + (Number(r.runningHours) || 0); }, 0);
+        const totalFuel = rows.reduce(function (acc, r) { return acc + (Number(r.fuelLiters) || 0); }, 0);
+
+        const cEl = document.getElementById("kpiCount");
+        const hEl = document.getElementById("kpiHours");
+        const fEl = document.getElementById("kpiFuel");
+        if (cEl) cEl.textContent = String(rows.length);
+        if (hEl) hEl.textContent = totalHours.toFixed(1);
+        if (fEl) fEl.textContent = totalFuel.toFixed(1);
+
+        if (!tbody) return;
+        if (rows.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="9" class="empty-state">No reports match the selected filter (' + activePeriodFilter + ').</td></tr>';
+          return;
+        }
+
+        tbody.innerHTML = rows
+          .map(function (r) {
+            return (
+              "<tr>" +
+              "<td>" + escapeHtml(r.reportDate) + "</td>" +
+              "<td>" + escapeHtml(r.driverName) + "</td>" +
+              "<td>" + escapeHtml(r.vehicleNo) + "</td>" +
+              "<td>" + escapeHtml(r.siteLocation) + "</td>" +
+              "<td>" + Number(r.runningHours || 0).toFixed(1) + "</td>" +
+              "<td>" + Number(r.fuelLiters || 0).toFixed(1) + "</td>" +
+              "<td>" + escapeHtml(r.loadStatus || "") + "</td>" +
+              "<td>" + escapeHtml(r.remarks || "") + "</td>" +
+              "<td>" + escapeHtml(r._source || (db ? "Cloud" : "Local")) + "</td>" +
+              "</tr>"
+            );
+          })
+          .join("");
+      }
+
+      function exportFilteredCsv() {
+        const rows = getFilteredReports();
+        if (rows.length === 0) {
+          alert("No reports to export for the current filter.");
+          return;
+        }
+
+        const headers = [
+          "Date",
+          "Driver / Operator",
+          "Vehicle / Equipment No.",
+          "Site / Location",
+          "Running Hours",
+          "Fuel (Liters)",
+          "Status",
+          "Remarks"
+        ];
+
+        function csvEscape(val) {
+          const s = String(val == null ? "" : val);
+          return /[",
+
+]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+        }
+
+        const lines = [headers.map(csvEscape).join(",")].concat(
+          rows.map(function (r) {
+            return [
+              r.reportDate,
+              r.driverName,
+              r.vehicleNo,
+              r.siteLocation,
+              Number(r.runningHours || 0).toFixed(1),
+              Number(r.fuelLiters || 0).toFixed(1),
+              r.loadStatus,
+              r.remarks
+            ]
+              .map(csvEscape)
+              .join(",");
+          })
+        );
+
+        const blob = new Blob(["﻿" + lines.join("
+")], { type: "text/csv;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        const stamp = new Date().toISOString().slice(0, 10);
+        a.href = url;
+        a.download = "company_fleet_" + activePeriodFilter + "_" + stamp + ".csv";
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      }
+
+      function bindEvents() {
+        const tabDriverBtn = document.getElementById("tabDriverBtn");
+        const tabAdminBtn = document.getElementById("tabAdminBtn");
+        const unlockBtn = document.getElementById("unlockAdminBtn");
+        const lockBtn = document.getElementById("lockAdminBtn");
+        const pinInput = document.getElementById("adminPinInput");
+        const reportForm = document.getElementById("reportForm");
+        const clearBtn = document.getElementById("clearFormBtn");
+        const saveConnectBtn = document.getElementById("saveConnectBtn");
+        const refreshBtn = document.getElementById("refreshBtn");
+        const searchInput = document.getElementById("searchInput");
+        const exportCsvBtn = document.getElementById("exportCsvBtn");
+
+        if (tabDriverBtn) {
+          tabDriverBtn.addEventListener("click", function (e) { e.preventDefault(); switchTab("driver"); });
+        }
+        if (tabAdminBtn) {
+          tabAdminBtn.addEventListener("click", function (e) { e.preventDefault(); switchTab("admin"); });
+        }
+        if (unlockBtn) {
+          unlockBtn.addEventListener("click", function (e) { e.preventDefault(); unlockAdmin(); });
+        }
+        if (lockBtn) {
+          lockBtn.addEventListener("click", function (e) { e.preventDefault(); lockAdmin(); });
+        }
+        if (pinInput) {
+          pinInput.addEventListener("keydown", function (e) {
+            if (e.key === "Enter") {
+              e.preventDefault();
+              unlockAdmin();
+            }
+          });
+        }
+        if (reportForm) {
+          reportForm.addEventListener("submit", handleReportSubmit);
+        }
+        if (clearBtn) {
+          clearBtn.addEventListener("click", function () {
+            setTimeout(function () { setDefaultDate(true); }, 10);
+          });
+        }
+        if (saveConnectBtn) {
+          saveConnectBtn.addEventListener("click", function (e) { e.preventDefault(); saveAndConnectFirebase(); });
+        }
+        if (refreshBtn) {
+          refreshBtn.addEventListener("click", function (e) { e.preventDefault(); refreshReports(); });
+        }
+        if (searchInput) {
+          searchInput.addEventListener("input", renderReports);
+        }
+        if (exportCsvBtn) {
+          exportCsvBtn.addEventListener("click", function (e) { e.preventDefault(); exportFilteredCsv(); });
+        }
+
+        ["all", "daily", "weekly", "monthly"].forEach(function (p) {
+          const btn = document.getElementById("filter" + p.charAt(0).toUpperCase() + p.slice(1));
+          if (btn) {
+            btn.addEventListener("click", function (e) { e.preventDefault(); setPeriodFilter(p); });
+          }
+        });
+      }
+
+      bindEvents();
+      setDefaultDate(false);
+      const cfg = loadSavedConfig();
+      populateConfigInputs(cfg);
+
+      // Load Firebase SDK dynamically only if online so offline/content:// never stalls
+      if (navigator.onLine !== false) {
+        const s1 = document.createElement("script");
+        s1.src = "https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js";
+        s1.onload = function () {
+          const s2 = document.createElement("script");
+          s2.src = "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js";
+          s2.onload = function () {
+            connectFirebase(cfg, false);
+          };
+          s2.onerror = function () {
+            setBadge(false, "Local / Ready");
+          };
+          document.body.appendChild(s2);
+        };
+        s1.onerror = function () {
+          setBadge(false, "Local / Ready");
+        };
+        document.body.appendChild(s1);
+      }
+    })();
+  </script>
+</body>
+</html>
