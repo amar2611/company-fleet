@@ -362,6 +362,46 @@
     }
   </style>
   <script>
+<script>
+  (function () {
+    function openAdminDashboard() {
+      var inp = document.getElementById("adminPinInput");
+      var banner = document.getElementById("pinBanner");
+      var pin = inp ? String(inp.value || "").replace(/\D/g, "") : "";
+      if (pin === "4829") {
+        window.__fleetAdminUnlocked = true;
+        var gate = document.getElementById("pinGate");
+        var dash = document.getElementById("adminDashboard");
+        var sec = document.getElementById("adminSection");
+        if (sec) sec.classList.remove("hidden");
+        if (gate) gate.classList.add("hidden");
+        if (dash) dash.classList.remove("hidden");
+        if (banner) {
+          banner.className = "banner";
+          banner.textContent = "";
+        }
+        if (typeof window.__fleetRenderNow === "function") {
+          window.__fleetRenderNow();
+        }
+      } else if (banner) {
+        banner.className = "banner show err";
+        banner.textContent = "PIN తప్పుగా ఉంది. దయచేసి 4829 ఎంటర్ చేయండి.";
+      }
+    }
+
+    var btn = document.getElementById("unlockAdminBtn");
+    if (btn) {
+      btn.setAttribute("type", "button");
+      btn.onclick = function (e) {
+        if (e) e.preventDefault();
+        openAdminDashboard();
+      };
+    }
+    window.fleetDirectUnlock = openAdminDashboard;
+  })();
+</script>
+  
+    
     function fleetDirectTab(mode) {
       var isDriver = mode === "driver";
       var dSec = document.getElementById("driverSection");
