@@ -95,6 +95,8 @@
     .nav-tabs {
       display: flex;
       gap: 8px;
+      position: relative;
+      z-index: 30;
     }
 
     .tab-btn {
@@ -359,6 +361,27 @@
       font-size: 0.84em;
     }
   </style>
+  <script>
+    function fleetDirectTab(mode) {
+      var isDriver = mode === "driver";
+      var dSec = document.getElementById("driverSection");
+      var aSec = document.getElementById("adminSection");
+      var dBtn = document.getElementById("tabDriverBtn");
+      var aBtn = document.getElementById("tabAdminBtn");
+      if (dSec) dSec.classList.toggle("hidden", !isDriver);
+      if (aSec) aSec.classList.toggle("hidden", isDriver);
+      if (dBtn) dBtn.classList.toggle("active", isDriver);
+      if (aBtn) aBtn.classList.toggle("active", !isDriver);
+      if (!isDriver) {
+        var pGate = document.getElementById("pinGate");
+        var pInp = document.getElementById("adminPinInput");
+        if (pGate && !window.__fleetAdminUnlocked) pGate.classList.remove("hidden");
+        if (pInp && !window.__fleetAdminUnlocked) {
+          setTimeout(function () { try { pInp.focus(); } catch (e) {} }, 50);
+        }
+      }
+    }
+  </script>
 </head>
 <body>
   <header>
@@ -371,8 +394,8 @@
         </span>
       </div>
       <nav class="nav-tabs" aria-label="Primary Views">
-        <button id="tabDriverBtn" class="tab-btn active" type="button">Driver Entry</button>
-        <button id="tabAdminBtn" class="tab-btn" type="button">Admin</button>
+        <button id="tabDriverBtn" class="tab-btn active" type="button" onclick="fleetDirectTab('driver')">Driver Entry</button>
+        <button id="tabAdminBtn" class="tab-btn" type="button" onclick="fleetDirectTab('admin')">Admin</button>
       </nav>
     </div>
   </header>
@@ -656,35 +679,4 @@
       }
 
       function setBadge(connected, text) {
-        const badge = document.getElementById("cloudBadge");
-        const label = document.getElementById("cloudBadgeText");
-        if (label) label.textContent = text;
-        if (badge) {
-          if (connected) badge.classList.add("connected");
-          else badge.classList.remove("connected");
-        }
-      }
-
-      function showBanner(elId, type, message) {
-        const el = document.getElementById(elId);
-        if (!el) return;
-        if (!message) {
-          el.className = "banner";
-          el.textContent = "";
-          return;
-        }
-        el.className = "banner show " + type;
-        el.textContent = message;
-      }
-
-      function getTodayStr() {
-        const d = new Date();
-        const yyyy = d.getFullYear();
-        const mm = String(d.getMonth() + 1).padStart(2, "0");
-        const dd = String(d.getDate()).padStart(2, "0");
-        return yyyy + "-" + mm + "-" + dd;
-      }
-
-      function setDefaultDate(force) {
-        const dateInput = document.getElementById("reportDate");
-        if (dateInput && (force || !dateInp
+        
