@@ -5,6 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Company Fleet — Driver & Admin Cloud App</title>
   <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" href="./1797262954933.png" />
+  <link rel="apple-touch-icon" href="./1797262954933.png" />
   <meta name="theme-color" content="#1d4ed8" />
   <style>
     :root {
@@ -19,6 +21,7 @@
     header { background: var(--surface); border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 20; box-shadow: var(--shadow); }
     .header-inner { max-width: 1120px; margin: 0 auto; padding: 14px 20px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
     .brand { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .brand-icon { width: 40px; height: 40px; border-radius: 10px; object-fit: cover; border: 1px solid var(--border); }
     .brand h1 { margin: 0; font-size: 1.25rem; font-weight: 700; }
     .status-pill { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; font-size: 0.78rem; font-weight: 600; background: var(--warn-bg); color: var(--warn); }
     .status-dot { width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
@@ -73,7 +76,7 @@
     window.DEFAULT_VEHICLES = ["TS09UA1234", "TS09T1236", "DG-250 (Generator)", "Hydra-14 (14T Crane)", "HAMM HC 139iD (Compactor)", "JCB Vibromax (Roller)"];
 
     function getAdminPin() {
-      try { var s = window.localStorage.getItem("company_fleet_admin_pin_v1"); if (s && s.trim().length >= 4) return s.trim(); } catch (e) {}
+      try { var s = window.localStorage.getItem("company_fleet_admin_pin_v2"); if (s && s.trim().length >= 4) return s.trim(); } catch (e) {}
       return "4829";
     }
     function getServiceInterval() {
@@ -141,7 +144,7 @@
           fleetSetBanner("settingsBanner", "err", "PIN must be at least 4 digits.");
           return;
         }
-        try { window.localStorage.setItem("company_fleet_admin_pin_v1", newPin); } catch (e) {}
+        try { window.localStorage.setItem("company_fleet_admin_pin_v2", newPin); } catch (e) {}
         document.getElementById("newAdminPinInput").value = "";
       }
       if (!isNaN(hrs) && hrs > 0) {
@@ -354,16 +357,17 @@
     }
     document.addEventListener("DOMContentLoaded", function () {
       renderVehicleDropdown();
-      var dEl = document.getElementById("reportDate");
+       var dEl = document.getElementById("reportDate");
       if (dEl && !dEl.value) dEl.value = fleetTodayStr();
       updateOdoTotal();
     });
   </script>
 </head>
 <body>
-   <header>
+  <header>
     <div class="header-inner">
       <div class="brand">
+        <img src="./1797262954933.png" alt="Company Fleet Icon" class="brand-icon" onerror="this.style.display='none'" />
         <h1>Company Fleet</h1>
         <span id="cloudBadge" class="status-pill"><span class="status-dot"></span><span>Local / Ready</span></span>
       </div>
