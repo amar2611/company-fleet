@@ -1,485 +1,309 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Company Fleet — Driver & Admin Cloud App</title>
-  <link rel="manifest" href="./manifest.json" />
-  <meta name="theme-color" content="#1d4ed8" />
-  <style>
-    :root {
-      --bg: #f4f6f9;
-      --surface: #ffffff;
-      --surface-alt: #f8fafc;
-      --text: #0f172a;
-      --muted: #64748b;
-      --primary: #1d4ed8;
-      --primary-hover: #1e40af;
-      --success: #15803d;
-      --success-bg: #dcfce7;
-      --warn: #b45309;
-      --warn-bg: #fef3c7;
-      --danger: #b91c1c;
-      --danger-bg: #fee2e2;
-      --border: #e2e8f0;
-      --radius: 12px;
-      --shadow: 0 1px 3px rgba(15, 23, 42, 0.08), 0 1px 2px rgba(15, 23, 42, 0.05);
-    }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.5;
-    }
-    header {
-      background: var(--surface);
-      border-bottom: 1px solid var(--border);
-      position: sticky;
-      top: 0;
-      z-index: 20;
-      box-shadow: var(--shadow);
-    }
-    .header-inner {
-      max-width: 1120px;
-      margin: 0 auto;
-      padding: 14px 20px;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-    }
-    .brand { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
-    .brand h1 { margin: 0; font-size: 1.25rem; font-weight: 700; }
-    .status-pill {
-      display: inline-flex; align-items: center; gap: 6px;
-      padding: 4px 10px; border-radius: 999px; font-size: 0.78rem; font-weight: 600;
-      background: var(--warn-bg); color: var(--warn);
-    }
-    .status-pill.connected { background: var(--success-bg); color: var(--success); }
-    .status-dot { width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
-    .nav-tabs { display: flex; gap: 8px; }
-    .tab-btn {
-      border: 1px solid var(--border); background: var(--surface-alt); color: var(--text);
-      padding: 8px 16px; border-radius: 8px; font-size: 0.9rem; font-weight: 600; cursor: pointer;
-    }
-    .tab-btn.active { background: var(--primary); color: #ffffff; border-color: var(--primary); }
-    main { max-width: 1120px; margin: 24px auto; padding: 0 20px 48px; }
-    .card {
-      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
-      padding: 20px; box-shadow: var(--shadow); margin-bottom: 20px;
-    }
-    .card h2 { margin: 0 0 6px; font-size: 1.1rem; }
-    .card p.subtitle { margin: 0 0 18px; color: var(--muted); font-size: 0.9rem; }
-    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
-    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; }
-    .field { display: flex; flex-direction: column; gap: 6px; }
-    label { font-size: 0.84rem; font-weight: 600; color: #334155; }
-    input, select {
-      width: 100%; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 8px;
-      font-size: 0.92rem; font-family: inherit; background: #ffffff; color: var(--text);
-    }
-    input[readonly] { background: #f8fafc; color: #0f172a; font-weight: 600; }
-    .btn {
-      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-      padding: 10px 16px; border-radius: 8px; font-size: 0.9rem; font-weight: 600;
-      border: 1px solid transparent; cursor: pointer;
-    }
-    .btn-primary { background: var(--primary); color: #ffffff; }
-    .btn-secondary { background: var(--surface-alt); color: var(--text); border-color: #cbd5e1; }
-    .btn-success { background: var(--success); color: #ffffff; }
-    .btn-sm { padding: 6px 12px; font-size: 0.82rem; }
-    .actions-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; align-items: center; }
-    .banner { padding: 12px 14px; border-radius: 8px; font-size: 0.9rem; font-weight: 600; margin-top: 14px; display: none; }
-    .banner.show { display: block; }
-    .banner.ok { background: var(--success-bg); color: var(--success); border: 1px solid #86efac; }
-    .banner.warn { background: var(--warn-bg); color: var(--warn); border: 1px solid #fde68a; }
-    .banner.err { background: var(--danger-bg); color: var(--danger); border: 1px solid #fca5a5; }
-    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-bottom: 18px; }
-    .kpi { background: var(--surface-alt); border: 1px solid var(--border); border-radius: 10px; padding: 14px; }
-    .kpi .label { font-size: 0.78rem; color: var(--muted); font-weight: 600; text-transform: uppercase; }
-    .kpi .val { font-size: 1.4rem; font-weight: 700; margin-top: 4px; }
-    .alert-list { display: flex; flex-direction: column; gap: 8px; }
-    .alert-item {
-      padding: 10px 14px; border-radius: 8px; font-size: 0.88rem; font-weight: 600;
-      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
-    }
-    .alert-item.due { background: var(--danger-bg); color: var(--danger); border: 1px solid #fca5a5; }
-    .alert-item.soon { background: var(--warn-bg); color: var(--warn); border: 1px solid #fde68a; }
-    .alert-item.ok { background: var(--success-bg); color: var(--success); border: 1px solid #86efac; }
-    .toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; margin-bottom: 14px; }
-    .filter-group { display: flex; flex-wrap: wrap; gap: 6px; }
-    .filter-btn {
-      padding: 6px 12px; border-radius: 8px; border: 1px solid #cbd5e1;
-      background: #ffffff; color: var(--text); font-size: 0.84rem; font-weight: 600; cursor: pointer;
-    }
-    .filter-btn.active { background: var(--primary); color: #ffffff; border-color: var(--primary); }
-    .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 10px; }
-    table { width: 100%; border-collapse: collapse; font-size: 0.86rem; background: #ffffff; }
-    th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--border); white-space: nowrap; }
-    th { background: var(--surface-alt); font-weight: 700; color: #334155; }
-    .empty-state { text-align: center; padding: 28px 16px; color: var(--muted); font-size: 0.9rem; }
-    .pin-box { max-width: 360px; margin: 20px auto; text-align: center; }
-    .hidden { display: none !important; }
-  </style>
-  <script>
-    window.FLEET_UNLOCKED = false;
-    window.FLEET_FILTER = "all";
-    window.FLEET_MEM_LIST = [];
-    window.DEFAULT_VEHICLES = [
-      "TS09UA1234",
-      "TS09T1236",
-      "DG-250 (Generator)",
-      "Hydra-14 (14T Crane)",
-      "HAMM HC 139iD (Compactor)",
-      "JCB Vibromax (Roller)"
-    ];
+      var customVehEl = document.getElementById("vehicleNoCustom");
+      var siteEl = document.getElementById("siteLocation");
+      var hrsEl = document.getElementById("runningHours");
+      var fuelEl = document.getElementById("fuelLiters");
+      var odoSEl = document.getElementById("odoStart");
+      var odoEEl = document.getElementById("odoEnd");
+      var statEl = document.getElementById("loadStatus");
+      var remEl = document.getElementById("remarks");
 
-    function getAdminPin() {
-      try {
-        var saved = window.localStorage.getItem("company_fleet_admin_pin_v1");
-        if (saved && saved.trim().length >= 4) return saved.trim();
-      } catch (e) {}
-      return "4829";
-    }
-
-    function getServiceInterval() {
-      try {
-        var val = parseFloat(window.localStorage.getItem("company_fleet_service_hrs_v1"));
-        if (!isNaN(val) && val > 0) return val;
-      } catch (e) {}
-      return 250;
-    }
-
-    function getVehicleList() {
-      try {
-        var raw = window.localStorage.getItem("company_fleet_vehicles_v1");
-        if (raw) {
-          var arr = JSON.parse(raw);
-          if (Array.isArray(arr) && arr.length > 0) return arr;
-        }
-      } catch (e) {}
-      return window.DEFAULT_VEHICLES.slice();
-    }
-
-    function renderVehicleDropdown() {
-      var sel = document.getElementById("vehicleSelect");
-      if (!sel) return;
-      var list = getVehicleList();
-      var html = '<option value="">-- Select Vehicle / Equipment --</option>';
-      for (var i = 0; i < list.length; i++) {
-        var v = String(list[i]).replace(/"/g, "&quot;");
-        html += '<option value="' + v + '">' + v + '</option>';
+      var drv = drvEl ? String(drvEl.value || "").trim() : "";
+      var veh = "";
+      if (selEl) {
+        veh = (selEl.value === "__OTHER__")
+          ? (customVehEl ? String(customVehEl.value || "").trim() : "")
+          : String(selEl.value || "").trim();
       }
-      html += '<option value="__OTHER__">+ Other (Type Vehicle No.)</option>';
-      sel.innerHTML = html;
-      var listInp = document.getElementById("vehicleMasterInput");
-      if (listInp) listInp.value = list.join(", ");
-    }
+      var site = siteEl ? String(siteEl.value || "").trim() : "";
+      var hrs = hrsEl ? (parseFloat(hrsEl.value) || 0) : 0;
 
-    function onVehicleSelectChange() {
-      var sel = document.getElementById("vehicleSelect");
-      var customWrap = document.getElementById("customVehicleWrap");
-      if (!sel || !customWrap) return;
-      customWrap.classList.toggle("hidden", sel.value !== "__OTHER__");
-    }
-
-    function saveFleetSettings() {
-      var pinInp = document.getElementById("newAdminPinInput");
-      var srvInp = document.getElementById("serviceIntervalInput");
-      var vehInp = document.getElementById("vehicleMasterInput");
-
-      if (pinInp && pinInp.value.trim()) {
-        var newPin = pinInp.value.trim();
-        if (newPin.length < 4) {
-          fleetSetBanner("settingsBanner", "err", "PIN must be at least 4 digits.");
-          return;
-        }
-        try { window.localStorage.setItem("company_fleet_admin_pin_v1", newPin); } catch (e) {}
-        pinInp.value = "";
+      if (!drv || !veh || !site) {
+        fleetSetBanner("driverBanner", "err", "Please select Vehicle and fill Driver Name, Site, and Running Hours.");
+        return false;
       }
 
-      if (srvInp && srvInp.value) {
-        var hrs = parseFloat(srvInp.value);
-        if (!isNaN(hrs) && hrs > 0) {
-          try { window.localStorage.setItem("company_fleet_service_hrs_v1", String(hrs)); } catch (e) {}
-        }
-      }
+      var sNum = odoSEl ? (parseFloat(odoSEl.value) || 0) : 0;
+      var eNum = odoEEl ? (parseFloat(odoEEl.value) || 0) : 0;
+      var tKm = (eNum > sNum) ? (eNum - sNum) : 0;
 
-      if (vehInp && vehInp.value.trim()) {
-        var parts = vehInp.value.split(",").map(function (s) { return s.trim(); }).filter(Boolean);
-        if (parts.length > 0) {
-          try { window.localStorage.setItem("company_fleet_vehicles_v1", JSON.stringify(parts)); } catch (e) {}
-          renderVehicleDropdown();
-        }
-      }
+      var item = {
+        reportDate: (dateEl && dateEl.value) ? dateEl.value : fleetTodayStr(),
+        driverName: drv,
+        vehicleNo: veh,
+        siteLocation: site,
+        odoStart: sNum,
+        odoEnd: eNum,
+        totalKm: tKm,
+        runningHours: hrs,
+        fuelLiters: fuelEl ? (parseFloat(fuelEl.value) || 0) : 0,
+        loadStatus: statEl ? statEl.value : "Normal Load",
+        remarks: remEl ? String(remEl.value || "").trim() : "",
+        createdAt: Date.now(),
+        _source: "Local"
+      };
 
-      fleetSetBanner("settingsBanner", "ok", "Settings updated! New PIN, vehicle list, and service alert threshold saved.");
-      if (typeof renderFleetTable === "function") renderFleetTable();
-    }
+      var currentList = fleetReadLocal();
+      fleetWriteLocal([item].concat(currentList));
 
-    function fleetSetBanner(id, type, text) {
-      var el = document.getElementById(id);
-      if (!el) return;
-      if (!text) {
-        el.className = "banner";
-        el.textContent = "";
-        return;
-      }
-      el.className = "banner show " + type;
-      el.textContent = text;
-    }
+      fleetSetBanner("driverBanner", "ok", "Saved! Report for " + drv + " (" + veh + ") saved successfully.");
 
-    function fleetReadLocal() {
-      try {
-        var raw = window.localStorage.getItem("company_fleet_reports_v1");
-        if (raw) {
-          var parsed = JSON.parse(raw);
-          if (Array.isArray(parsed)) {
-            window.FLEET_MEM_LIST = parsed;
-            return parsed;
-          }
-        }
-      } catch (e) {}
-      return window.FLEET_MEM_LIST || [];
-    }
-
-    function fleetWriteLocal(list) {
-      window.FLEET_MEM_LIST = list;
-      try {
-        window.localStorage.setItem("company_fleet_reports_v1", JSON.stringify(list));
-      } catch (e) {}
-    }
-
-    function showFleetTab(mode) {
-      var isDriver = mode === "driver";
-      var dSec = document.getElementById("driverSection");
-      var aSec = document.getElementById("adminSection");
-      var dBtn = document.getElementById("tabDriverBtn");
-      var aBtn = document.getElementById("tabAdminBtn");
-      if (dSec) dSec.classList.toggle("hidden", !isDriver);
-      if (aSec) aSec.classList.toggle("hidden", isDriver);
-      if (dBtn) dBtn.classList.toggle("active", isDriver);
-      if (aBtn) aBtn.classList.toggle("active", !isDriver);
-      if (!isDriver) {
-        var gate = document.getElementById("pinGate");
-        var dash = document.getElementById("adminDashboard");
-        if (gate) gate.classList.toggle("hidden", !!window.FLEET_UNLOCKED);
-        if (dash) dash.classList.toggle("hidden", !window.FLEET_UNLOCKED);
-        if (window.FLEET_UNLOCKED && typeof renderFleetTable === "function") {
-          renderFleetTable();
-        }
-      }
-    }
-
-    function unlockFleetAdmin() {
-      var inp = document.getElementById("adminPinInput");
-      var val = inp ? String(inp.value || "").replace(/\s+/g, "") : "";
-      if (val === getAdminPin()) {
-        window.FLEET_UNLOCKED = true;
-        var gate = document.getElementById("pinGate");
-        var dash = document.getElementById("adminDashboard");
-        if (gate) gate.classList.add("hidden");
-        if (dash) dash.classList.remove("hidden");
-        fleetSetBanner("pinBanner", "", "");
-        var srvInp = document.getElementById("serviceIntervalInput");
-        if (srvInp) srvInp.value = getServiceInterval();
-        renderVehicleDropdown();
-        if (typeof renderFleetTable === "function") {
-          renderFleetTable();
-        }
-      } else {
-        fleetSetBanner("pinBanner", "err", "Wrong PIN. Please enter valid Admin PIN.");
-      }
-    }
-
-    function lockFleetAdmin() {
-      window.FLEET_UNLOCKED = false;
-      var inp = document.getElementById("adminPinInput");
-      if (inp) inp.value = "";
-      var dash = document.getElementById("adminDashboard");
-      var gate = document.getElementById("pinGate");
-      if (dash) dash.classList.add("hidden");
-      if (gate) gate.classList.remove("hidden");
-    }
-
-    function updateOdoTotal() {
-      var sEl = document.getElementById("odoStart");
-      var eEl = document.getElementById("odoEnd");
-      var tEl = document.getElementById("odoTotal");
-      var s = sEl ? parseFloat(sEl.value) : NaN;
-      var e = eEl ? parseFloat(eEl.value) : NaN;
-      var diff = (!isNaN(s) && !isNaN(e) && e > s) ? (e - s) : 0;
-      if (tEl) tEl.value = diff.toFixed(1);
-    }
-
-    function fleetTodayStr() {
-      var d = new Date();
-      return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
-    }
-
-    function setLoadFilter(mode, btn) {
-      window.FLEET_FILTER = mode;
-      var btns = document.querySelectorAll(".filter-btn");
-      for (var i = 0; i < btns.length; i++) {
-        btns[i].classList.remove("active");
-      }
-      if (btn) btn.classList.add("active");
-      renderFleetTable();
-    }
-
-    function escapeHtml(str) {
-      return String(str || "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
-    }
-
-    function renderFleetTable() {
-      var tbody = document.getElementById("reportsTbody");
-      var alertBox = document.getElementById("serviceAlerts");
-      var searchEl = document.getElementById("adminSearch");
-      var q = searchEl ? String(searchEl.value || "").trim().toLowerCase() : "";
-
-      var list = fleetReadLocal();
-      var totalHrs = 0;
-      var totalFuel = 0;
-      var totalKm = 0;
-      var hoursByVeh = {};
-
-      for (var i = 0; i < list.length; i++) {
-        var r = list[i];
-        var h = parseFloat(r.runningHours) || 0;
-        var f = parseFloat(r.fuelLiters) || 0;
-        var k = parseFloat(r.totalKm) || 0;
-        totalHrs += h;
-        totalFuel += f;
-        totalKm += k;
-        var vKey = String(r.vehicleNo || "Unknown");
-        hoursByVeh[vKey] = (hoursByVeh[vKey] || 0) + h;
-      }
-
-      var kpiCount = document.getElementById("kpiReportsCount");
-      var kpiHrs = document.getElementById("kpiTotalHours");
-      var kpiFuel = document.getElementById("kpiTotalFuel");
-      var kpiKm = document.getElementById("kpiTotalKm");
-      if (kpiCount) kpiCount.textContent = String(list.length);
-      if (kpiHrs) kpiHrs.textContent = totalHrs.toFixed(1) + " h";
-      if (kpiFuel) kpiFuel.textContent = totalFuel.toFixed(1) + " L";
-      if (kpiKm) kpiKm.textContent = totalKm.toFixed(1) + " km";
-
-      if (alertBox) {
-        var interval = getServiceInterval();
-        var vehKeys = Object.keys(hoursByVeh);
-        if (vehKeys.length === 0) {
-          alertBox.innerHTML = '<div class="alert-item ok">No running hours logged yet. Service alerts will appear automatically.</div>';
-        } else {
-          var aHtml = "";
-          for (var j = 0; j < vehKeys.length; j++) {
-            var vk = vehKeys[j];
-            var vh = hoursByVeh[vk];
-            var rem = interval - (vh % interval);
-            if (vh > 0 && vh % interval === 0) {
-              aHtml += '<div class="alert-item due"><span>SERVICE DUE: ' + escapeHtml(vk) + ' (' + vh.toFixed(1) + ' hrs)</span><span>Every ' + interval + ' hrs</span></div>';
-            } else if (rem <= 25) {
-              aHtml += '<div class="alert-item soon"><span>SERVICE SOON: ' + escapeHtml(vk) + ' (' + vh.toFixed(1) + ' hrs, ' + rem.toFixed(1) + ' hrs left)</span><span>Target ' + interval + ' hrs</span></div>';
-            } else {
-              aHtml += '<div class="alert-item ok"><span>OK: ' + escapeHtml(vk) + ' (' + vh.toFixed(1) + ' hrs logged)</span><span>' + rem.toFixed(1) + ' hrs to next service</span></div>';
-            }
-          }
-          alertBox.innerHTML = aHtml;
-        }
-      }
-
-      if (!tbody) return;
-      var filtered = [];
-      for (var m = 0; m < list.length; m++) {
-        var item = list[m];
-        if (window.FLEET_FILTER !== "all" && item.loadStatus !== window.FLEET_FILTER) continue;
-        if (q) {
-          var hay = [
-            item.reportDate,
-            item.driverName,
-            item.vehicleNo,
-            item.siteLocation,
-            item.loadStatus,
-            item.remarks
-          ].join(" ").toLowerCase();
-          if (hay.indexOf(q) === -1) continue;
-        }
-        filtered.push(item);
-      }
-
-      if (filtered.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="10" class="empty-state">No matching reports found.</td></tr>';
-        return;
-      }
-
-      var rowsHtml = "";
-      for (var n = 0; n < filtered.length; n++) {
-        var row = filtered[n];
-        rowsHtml += "<tr>" +
-          "<td>" + escapeHtml(row.reportDate) + "</td>" +
-          "<td>" + escapeHtml(row.driverName) + "</td>" +
-          "<td>" + escapeHtml(row.vehicleNo) + "</td>" +
-          "<td>" + escapeHtml(row.siteLocation) + "</td>" +
-          "<td>" + (parseFloat(row.runningHours) || 0).toFixed(1) + "</td>" +
-          "<td>" + (parseFloat(row.fuelLiters) || 0).toFixed(1) + "</td>" +
-          "<td>" + (parseFloat(row.odoStart) || 0).toFixed(1) + "</td>" +
-          "<td>" + (parseFloat(row.odoEnd) || 0).toFixed(1) + "</td>" +
-          "<td>" + (parseFloat(row.totalKm) || 0).toFixed(1) + "</td>" +
-          "<td>" + escapeHtml(row.loadStatus || "Normal Load") + "</td>" +
-          "</tr>";
-      }
-      tbody.innerHTML = rowsHtml;
-    }
-
-    function exportFleetCsv() {
-      var list = fleetReadLocal();
-      if (!list.length) {
-        alert("No reports to export.");
-        return;
-      }
-      var headers = ["Date", "Driver", "Vehicle/Equipment", "Site", "Running Hours", "Fuel (L)", "Odo Start", "Odo End", "Total KM", "Load Status", "Remarks"];
-      var lines = [headers.join(",")];
-      for (var i = 0; i < list.length; i++) {
-        var r = list[i];
-        var vals = [
-          r.reportDate,
-          r.driverName,
-          r.vehicleNo,
-          r.siteLocation,
-          r.runningHours,
-          r.fuelLiters,
-          r.odoStart,
-          r.odoEnd,
-          r.totalKm,
-          r.loadStatus,
-          r.remarks
-        ].map(function (v) {
-          return '"' + String(v == null ? "" : v).replace(/"/g, '""') + '"';
+      if (window.FLEET_DB && typeof window.FLEET_DB.collection === "function") {
+        window.FLEET_DB.collection("fleet_reports").add({
+          reportDate: item.reportDate,
+          driverName: item.driverName,
+          vehicleNo: item.vehicleNo,
+          siteLocation: item.siteLocation,
+          odoStart: item.odoStart,
+          odoEnd: item.odoEnd,
+          totalKm: item.totalKm,
+          runningHours: item.runningHours,
+          fuelLiters: item.fuelLiters,
+          loadStatus: item.loadStatus,
+          remarks: item.remarks,
+          createdAt: item.createdAt
+        }).then(function () {
+          fleetSetBanner("driverBanner", "ok", "Saved & synced to Firebase Cloud! (" + drv + " - " + veh + ")");
+        }).catch(function () {
+          fleetSetBanner("driverBanner", "ok", "Saved locally! (" + drv + " - " + veh + ")");
         });
-        lines.push(vals.join(","));
       }
-      var blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" });
-      var url = URL.createObjectURL(blob);
-      var a = document.createElement("a");
-      a.href = url;
-      a.download = "company-fleet-reports-" + fleetTodayStr() + ".csv";
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
+
+      if (drvEl) drvEl.value = "";
+      if (selEl) selEl.value = "";
+      if (customVehEl) customVehEl.value = "";
+      onVehicleSelectChange();
+      if (siteEl) siteEl.value = "";
+      if (hrsEl) hrsEl.value = "";
+      if (fuelEl) fuelEl.value = "";
+      if (odoSEl) odoSEl.value = "";
+      if (odoEEl) odoEEl.value = "";
+      if (remEl) remEl.value = "";
+      updateOdoTotal();
+      if (dateEl) dateEl.value = fleetTodayStr();
+
+      if (window.FLEET_UNLOCKED && typeof renderFleetTable === "function") {
+        renderFleetTable();
+      }
+      return false;
     }
 
-    function saveFleetReport(ev) {
-      if (ev && typeof ev.preventDefault === "function") {
-        ev.preventDefault();
-      }
-      var dateEl = document.getElementById("reportDate");
-      var drvEl = document.getElementById("driverName");
-      var selEl = document.getElementById("vehicleSelect");
-      var customVehEl = document.getElementById("vehi
+    document.addEventListener("DOMContentLoaded", function () {
+      renderVehicleDropdown();
+      var dEl = document.getElementById("reportDate");
+      if (dEl && !dEl.value) dEl.value = fleetTodayStr();
+      updateOdoTotal();
+    });
+  </script>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <h1>Company Fleet</h1>
+        <span id="cloudBadge" class="status-pill">
+          <span class="status-dot"></span>
+          <span id="cloudBadgeText">Local / Ready</span>
+        </span>
+      </div>
+      <nav class="nav-tabs" aria-label="Primary Views">
+        <button id="tabDriverBtn" class="tab-btn active" type="button" onclick="showFleetTab('driver')">Driver Entry</button>
+        <button id="tabAdminBtn" class="tab-btn" type="button" onclick="showFleetTab('admin')">Admin</button>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section id="driverSection">
+      <div class="card">
+        <h2>Driver / Operator Daily Report</h2>
+        <p class="subtitle">Select vehicle, enter running hours, odometer readings, and fuel/load details.</p>
+        <form id="reportForm" action="javascript:void(0);" onsubmit="return saveFleetReport(event);">
+          <div class="grid-3">
+            <div class="field">
+              <label for="reportDate">Date *</label>
+              <input id="reportDate" type="date" required />
+            </div>
+            <div class="field">
+              <label for="driverName">Driver / Operator Name *</label>
+              <input id="driverName" type="text" placeholder="e.g., Ramesh Kumar" required />
+            </div>
+            <div class="field">
+              <label for="vehicleSelect">Vehicle / Equipment No. *</label>
+              <select id="vehicleSelect" onchange="onVehicleSelectChange()" required></select>
+            </div>
+          </div>
+
+          <div id="customVehicleWrap" class="field hidden" style="margin-top: 14px;">
+            <label for="vehicleNoCustom">Enter Vehicle / Equipment No. *</label>
+            <input id="vehicleNoCustom" type="text" placeholder="e.g., AP16XY9876" />
+          </div>
+
+          <div class="grid-3" style="margin-top: 14px;">
+            <div class="field">
+              <label for="siteLocation">Site / Location *</label>
+              <input id="siteLocation" type="text" placeholder="e.g., Hyderabad Site / NH-44" required />
+            </div>
+            <div class="field">
+              <label for="runningHours">Running Hours / Reading *</label>
+              <input id="runningHours" type="number" step="0.1" min="0" placeholder="e.g., 8.5" required />
+            </div>
+            <div class="field">
+              <label for="fuelLiters">Fuel Issued (Liters)</label>
+              <input id="fuelLiters" type="number" step="0.1" min="0" placeholder="e.g., 45.0" />
+            </div>
+          </div>
+
+          <div class="grid-3" style="margin-top: 14px;">
+            <div class="field">
+              <label for="odoStart">Odometer Start</label>
+              <input id="odoStart" type="number" step="0.1" min="0" placeholder="e.g., 12000" oninput="updateOdoTotal()" />
+            </div>
+            <div class="field">
+              <label for="odoEnd">Odometer End</label>
+              <input id="odoEnd" type="number" step="0.1" min="0" placeholder="e.g., 12145" oninput="updateOdoTotal()" />
+            </div>
+            <div class="field">
+              <label for="odoTotal">Total KM</label>
+              <input id="odoTotal" type="text" readonly value="0.0" />
+            </div>
+          </div>
+
+          <div class="grid-2" style="margin-top: 14px;">
+            <div class="field">
+              <label for="loadStatus">Load Status</label>
+              <select id="loadStatus">
+                <option value="Normal Load">Normal Load</option>
+                <option value="Overload">Overload</option>
+                <option value="Underload">Underload</option>
+                <option value="Empty / Return">Empty / Return</option>
+                <option value="Idle / Standby">Idle / Standby</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="remarks">Remarks / Breakdown Notes</label>
+              <input id="remarks" type="text" placeholder="Optional notes..." />
+            </div>
+          </div>
+
+          <div class="actions-row">
+            <button class="btn btn-primary" type="submit">Submit Daily Report</button>
+          </div>
+          <div id="driverBanner" class="banner"></div>
+        </form>
+      </div>
+    </section>
+
+    <section id="adminSection" class="hidden">
+      <div id="pinGate" class="card pin-box">
+        <h2>Admin Access</h2>
+        <p class="subtitle">Enter Admin PIN to view reports, alerts, and settings.</p>
+        <div class="field">
+          <label for="adminPinInput">Admin PIN</label>
+          <input id="adminPinInput" type="password" inputmode="numeric" maxlength="10" placeholder="Enter PIN (default: 4829)" />
+        </div>
+        <div class="actions-row" style="justify-content: center;">
+          <button class="btn btn-primary" type="button" onclick="unlockFleetAdmin()">Unlock Admin</button>
+        </div>
+        <div id="pinBanner" class="banner"></div>
+      </div>
+
+      <div id="adminDashboard" class="hidden">
+        <div class="card">
+          <div class="toolbar">
+            <div>
+              <h2 style="margin: 0;">Fleet Overview & Service Alerts</h2>
+              <p class="subtitle" style="margin: 4px 0 0;">Summary of logged running hours, fuel, distance, and service intervals.</p>
+            </div>
+            <div class="actions-row" style="margin-top: 0;">
+              <button class="btn btn-success btn-sm" type="button" onclick="exportFleetCsv()">Export CSV</button>
+              <button class="btn btn-secondary btn-sm" type="button" onclick="lockFleetAdmin()">Lock</button>
+            </div>
+          </div>
+
+          <div class="kpi-grid">
+            <div class="kpi">
+              <div class="label">Total Reports</div>
+              <div id="kpiReportsCount" class="val">0</div>
+            </div>
+            <div class="kpi">
+              <div class="label">Running Hours</div>
+              <div id="kpiTotalHours" class="val">0.0 h</div>
+            </div>
+            <div class="kpi">
+              <div class="label">Fuel Issued</div>
+              <div id="kpiTotalFuel" class="val">0.0 L</div>
+            </div>
+            <div class="kpi">
+              <div class="label">Total Distance</div>
+              <div id="kpiTotalKm" class="val">0.0 km</div>
+            </div>
+          </div>
+
+          <div id="serviceAlerts" class="alert-list"></div>
+        </div>
+
+        <div class="card">
+          <h2>Daily Reports Log</h2>
+          <p class="subtitle">Filter by load status or search by driver, vehicle, or site.</p>
+          <div class="toolbar">
+            <div class="filter-group">
+              <button class="filter-btn active" type="button" onclick="setLoadFilter('all', this)">All</button>
+              <button class="filter-btn" type="button" onclick="setLoadFilter('Normal Load', this)">Normal Load</button>
+              <button class="filter-btn" type="button" onclick="setLoadFilter('Overload', this)">Overload</button>
+              <button class="filter-btn" type="button" onclick="setLoadFilter('Idle / Standby', this)">Idle / Standby</button>
+            </div>
+            <div style="min-width: 220px; flex: 1; max-width: 320px;">
+              <input id="adminSearch" type="search" placeholder="Search driver, vehicle, site..." oninput="renderFleetTable()" />
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Driver</th>
+                  <th>Vehicle / Equipment</th>
+                  <th>Site</th>
+                  <th>Hours</th>
+                  <th>Fuel (L)</th>
+                  <th>Odo Start</th>
+                  <th>Odo End</th>
+                  <th>Total KM</th>
+                  <th>Load Status</th>
+                </tr>
+              </thead>
+              <tbody id="reportsTbody">
+                <tr><td colspan="10" class="empty-state">No reports logged yet.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Fleet Settings</h2>
+          <p class="subtitle">Update vehicles/equipment list (comma-separated), service alert interval, or Admin PIN.</p>
+          <div class="grid-3">
+            <div class="field">
+              <label for="vehicleMasterInput">Vehicles / Equipment List</label>
+              <input id="vehicleMasterInput" type="text" placeholder="TS09UA1234, DG-250, ..." />
+            </div>
+            <div class="field">
+              <label for="serviceIntervalInput">Service Interval (Hours)</label>
+              <input id="serviceIntervalInput" type="number" step="1" min="1" placeholder="250" />
+            </div>
+            <div class="field">
+              <label for="newAdminPinInput">New Admin PIN (min 4 digits)</label>
+              <input id="newAdminPinInput" type="password" inputmode="numeric" placeholder="Leave blank to keep current" />
+            </div>
+          </div>
+          <div class="actions-row">
+            <button class="btn btn-primary" type="button" onclick="saveFleetSettings()">Save Settings</button>
+          </div>
+          <div id="settingsBanner" class="banner"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
