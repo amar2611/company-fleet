@@ -1,0 +1,22 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "io.github.amar2611.twa",
+      "sha256_cert_fingerprints": [
+        "5D:A8:96:1C:A0:94:2F:C8:B1:C2:C2:B6:9D:B8:75:C6:25:A3:3D:55:05:2F:AB:66:A3:C0:F8:97:43:2A:8B:E5"
+      ]
+    }
+  }
+]
+```[span_1](start_span)[span_1](end_span)
+
+### ఇప్పుడు GitHub లో ఫైల్ క్రియేట్ చేసే దశలు
+
+* బ్రౌజర్‌లో `[https://github.com/amar2611/company-fleet](https://github.com/amar2611/company-fleet)` రిపోజిటరీ ఓపెన్ చేయండి.
+* **Add file** → **Create new file** పై నొక్కండి.
+* **Name your file...** బాక్స్‌లో కచ్చితంగా `.well-known/assetlinks.json` అని టైప్ చేయండి (ముందు `.` మరియు `/` తప్పనిసరిగా ఉండాలి).
+* కింద కోడ్ బాక్స్‌లో పై JSON కోడ్‌ను పేస్ట్ చేసి **Commit changes...** → **Commit changes** నొక్కండి.
+
+GitHub లో కమిట్ చేసిన తర్వాత స్క్రీన్‌షాట్ పంపండి లేదా పూర్తయిందని చెప్పండి — ఆ తర్వాత Google Play Console లో `Company Fleet.aab` ఫైల్‌ను ఎలా అప్‌లోడ్ చేయాలో స్టెప్ బై స్టెప్ చూద్దాం[span_2](start_span)[span_2](end_span)!
