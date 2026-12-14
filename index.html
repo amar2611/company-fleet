@@ -1,309 +1,219 @@
-      var customVehEl = document.getElementById("vehicleNoCustom");
-      var siteEl = document.getElementById("siteLocation");
-      var hrsEl = document.getElementById("runningHours");
-      var fuelEl = document.getElementById("fuelLiters");
-      var odoSEl = document.getElementById("odoStart");
-      var odoEEl = document.getElementById("odoEnd");
-      var statEl = document.getElementById("loadStatus");
-      var remEl = document.getElementById("remarks");
-
-      var drv = drvEl ? String(drvEl.value || "").trim() : "";
-      var veh = "";
-      if (selEl) {
-        veh = (selEl.value === "__OTHER__")
-          ? (customVehEl ? String(customVehEl.value || "").trim() : "")
-          : String(selEl.value || "").trim();
-      }
-      var site = siteEl ? String(siteEl.value || "").trim() : "";
-      var hrs = hrsEl ? (parseFloat(hrsEl.value) || 0) : 0;
-
-      if (!drv || !veh || !site) {
-        fleetSetBanner("driverBanner", "err", "Please select Vehicle and fill Driver Name, Site, and Running Hours.");
-        return false;
-      }
-
-      var sNum = odoSEl ? (parseFloat(odoSEl.value) || 0) : 0;
-      var eNum = odoEEl ? (parseFloat(odoEEl.value) || 0) : 0;
-      var tKm = (eNum > sNum) ? (eNum - sNum) : 0;
-
-      var item = {
-        reportDate: (dateEl && dateEl.value) ? dateEl.value : fleetTodayStr(),
-        driverName: drv,
-        vehicleNo: veh,
-        siteLocation: site,
-        odoStart: sNum,
-        odoEnd: eNum,
-        totalKm: tKm,
-        runningHours: hrs,
-        fuelLiters: fuelEl ? (parseFloat(fuelEl.value) || 0) : 0,
-        loadStatus: statEl ? statEl.value : "Normal Load",
-        remarks: remEl ? String(remEl.value || "").trim() : "",
-        createdAt: Date.now(),
-        _source: "Local"
-      };
-
-      var currentList = fleetReadLocal();
-      fleetWriteLocal([item].concat(currentList));
-
-      fleetSetBanner("driverBanner", "ok", "Saved! Report for " + drv + " (" + veh + ") saved successfully.");
-
-      if (window.FLEET_DB && typeof window.FLEET_DB.collection === "function") {
-        window.FLEET_DB.collection("fleet_reports").add({
-          reportDate: item.reportDate,
-          driverName: item.driverName,
-          vehicleNo: item.vehicleNo,
-          siteLocation: item.siteLocation,
-          odoStart: item.odoStart,
-          odoEnd: item.odoEnd,
-          totalKm: item.totalKm,
-          runningHours: item.runningHours,
-          fuelLiters: item.fuelLiters,
-          loadStatus: item.loadStatus,
-          remarks: item.remarks,
-          createdAt: item.createdAt
-        }).then(function () {
-          fleetSetBanner("driverBanner", "ok", "Saved & synced to Firebase Cloud! (" + drv + " - " + veh + ")");
-        }).catch(function () {
-          fleetSetBanner("driverBanner", "ok", "Saved locally! (" + drv + " - " + veh + ")");
-        });
-      }
-
-      if (drvEl) drvEl.value = "";
-      if (selEl) selEl.value = "";
-      if (customVehEl) customVehEl.value = "";
-      onVehicleSelectChange();
-      if (siteEl) siteEl.value = "";
-      if (hrsEl) hrsEl.value = "";
-      if (fuelEl) fuelEl.value = "";
-      if (odoSEl) odoSEl.value = "";
-      if (odoEEl) odoEEl.value = "";
-      if (remEl) remEl.value = "";
-      updateOdoTotal();
-      if (dateEl) dateEl.value = fleetTodayStr();
-
-      if (window.FLEET_UNLOCKED && typeof renderFleetTable === "function") {
-        renderFleetTable();
-      }
-      return false;
-    }
-
-    document.addEventListener("DOMContentLoaded", function () {
-      renderVehicleDropdown();
-      var dEl = document.getElementById("reportDate");
-      if (dEl && !dEl.value) dEl.value = fleetTodayStr();
-      updateOdoTotal();
-    });
-  </script>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Company Fleet</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 0; background: #f4f6f9; color: #0f172a; }
+    header { background: #fff; border-bottom: 1px solid #cbd5e1; padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+    h1 { margin: 0; font-size: 18px; }
+    .badge { background: #fef3c7; color: #b45309; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; }
+    .tabs button { padding: 8px 14px; border-radius: 6px; border: 1px solid #cbd5e1; background: #f8fafc; font-weight: 700; cursor: pointer; }
+    .tabs button.active { background: #1d4ed8; color: #fff; border-color: #1d4ed8; }
+    main { max-width: 960px; margin: 16px auto; padding: 0 14px 40px; }
+    .card { background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 16px; margin-bottom: 16px; }
+    .field { margin-bottom: 12px; display: flex; flex-direction: column; gap: 4px; }
+    label { font-size: 13px; font-weight: 700; }
+    input, select { padding: 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 14px; }
+    .btn { padding: 10px 16px; border-radius: 6px; border: 0; background: #1d4ed8; color: #fff; font-weight: 700; cursor: pointer; }
+    .msg { margin-top: 10px; font-weight: 700; color: #15803d; }
+    .hidden { display: none; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { border: 1px solid #e2e8f0; padding: 8px; text-align: left; }
+    th { background: #f8fafc; }
+  </style>
 </head>
 <body>
   <header>
-    <div class="header-inner">
-      <div class="brand">
-        <h1>Company Fleet</h1>
-        <span id="cloudBadge" class="status-pill">
-          <span class="status-dot"></span>
-          <span id="cloudBadgeText">Local / Ready</span>
-        </span>
-      </div>
-      <nav class="nav-tabs" aria-label="Primary Views">
-        <button id="tabDriverBtn" class="tab-btn active" type="button" onclick="showFleetTab('driver')">Driver Entry</button>
-        <button id="tabAdminBtn" class="tab-btn" type="button" onclick="showFleetTab('admin')">Admin</button>
-      </nav>
+    <div>
+      <h1>Company Fleet</h1>
+      <span class="badge">Local / Ready</span>
+    </div>
+    <div class="tabs">
+      <button id="btnDriver" class="active" onclick="switchTab('driver')">Driver Entry</button>
+      <button id="btnAdmin" onclick="switchTab('admin')">Admin</button>
     </div>
   </header>
 
   <main>
-    <section id="driverSection">
-      <div class="card">
-        <h2>Driver / Operator Daily Report</h2>
-        <p class="subtitle">Select vehicle, enter running hours, odometer readings, and fuel/load details.</p>
-        <form id="reportForm" action="javascript:void(0);" onsubmit="return saveFleetReport(event);">
-          <div class="grid-3">
-            <div class="field">
-              <label for="reportDate">Date *</label>
-              <input id="reportDate" type="date" required />
-            </div>
-            <div class="field">
-              <label for="driverName">Driver / Operator Name *</label>
-              <input id="driverName" type="text" placeholder="e.g., Ramesh Kumar" required />
-            </div>
-            <div class="field">
-              <label for="vehicleSelect">Vehicle / Equipment No. *</label>
-              <select id="vehicleSelect" onchange="onVehicleSelectChange()" required></select>
-            </div>
-          </div>
-
-          <div id="customVehicleWrap" class="field hidden" style="margin-top: 14px;">
-            <label for="vehicleNoCustom">Enter Vehicle / Equipment No. *</label>
-            <input id="vehicleNoCustom" type="text" placeholder="e.g., AP16XY9876" />
-          </div>
-
-          <div class="grid-3" style="margin-top: 14px;">
-            <div class="field">
-              <label for="siteLocation">Site / Location *</label>
-              <input id="siteLocation" type="text" placeholder="e.g., Hyderabad Site / NH-44" required />
-            </div>
-            <div class="field">
-              <label for="runningHours">Running Hours / Reading *</label>
-              <input id="runningHours" type="number" step="0.1" min="0" placeholder="e.g., 8.5" required />
-            </div>
-            <div class="field">
-              <label for="fuelLiters">Fuel Issued (Liters)</label>
-              <input id="fuelLiters" type="number" step="0.1" min="0" placeholder="e.g., 45.0" />
-            </div>
-          </div>
-
-          <div class="grid-3" style="margin-top: 14px;">
-            <div class="field">
-              <label for="odoStart">Odometer Start</label>
-              <input id="odoStart" type="number" step="0.1" min="0" placeholder="e.g., 12000" oninput="updateOdoTotal()" />
-            </div>
-            <div class="field">
-              <label for="odoEnd">Odometer End</label>
-              <input id="odoEnd" type="number" step="0.1" min="0" placeholder="e.g., 12145" oninput="updateOdoTotal()" />
-            </div>
-            <div class="field">
-              <label for="odoTotal">Total KM</label>
-              <input id="odoTotal" type="text" readonly value="0.0" />
-            </div>
-          </div>
-
-          <div class="grid-2" style="margin-top: 14px;">
-            <div class="field">
-              <label for="loadStatus">Load Status</label>
-              <select id="loadStatus">
-                <option value="Normal Load">Normal Load</option>
-                <option value="Overload">Overload</option>
-                <option value="Underload">Underload</option>
-                <option value="Empty / Return">Empty / Return</option>
-                <option value="Idle / Standby">Idle / Standby</option>
-              </select>
-            </div>
-            <div class="field">
-              <label for="remarks">Remarks / Breakdown Notes</label>
-              <input id="remarks" type="text" placeholder="Optional notes..." />
-            </div>
-          </div>
-
-          <div class="actions-row">
-            <button class="btn btn-primary" type="submit">Submit Daily Report</button>
-          </div>
-          <div id="driverBanner" class="banner"></div>
-        </form>
-      </div>
+    <section id="driverView" class="card">
+      <h2>Driver / Operator Daily Report</h2>
+      <form onsubmit="return submitReport(event)">
+        <div class="field">
+          <label>Date *</label>
+          <input id="fDate" type="date" required />
+        </div>
+        <div class="field">
+          <label>Driver / Operator Name *</label>
+          <input id="fDriver" type="text" placeholder="Driver name" required />
+        </div>
+        <div class="field">
+          <label>Vehicle / Equipment No. *</label>
+          <select id="fVehicle" onchange="toggleCustomVeh()" required></select>
+        </div>
+        <div id="customVehBox" class="field hidden">
+          <label>Type Vehicle / Equipment No. *</label>
+          <input id="fCustomVeh" type="text" placeholder="Enter vehicle no." />
+        </div>
+        <div class="field">
+          <label>Site / Location *</label>
+          <input id="fSite" type="text" placeholder="Site location" required />
+        </div>
+        <div class="field">
+          <label>Running Hours *</label>
+          <input id="fHours" type="number" step="0.1" required />
+        </div>
+        <div class="field">
+          <label>Fuel Issued (Liters)</label>
+          <input id="fFuel" type="number" step="0.1" />
+        </div>
+        <button class="btn" type="submit">Submit Report</button>
+        <div id="dMsg" class="msg"></div>
+      </form>
     </section>
 
-    <section id="adminSection" class="hidden">
-      <div id="pinGate" class="card pin-box">
-        <h2>Admin Access</h2>
-        <p class="subtitle">Enter Admin PIN to view reports, alerts, and settings.</p>
+    <section id="adminView" class="card hidden">
+      <div id="pinBox">
+        <h2>Admin PIN (Default: 4829)</h2>
         <div class="field">
-          <label for="adminPinInput">Admin PIN</label>
-          <input id="adminPinInput" type="password" inputmode="numeric" maxlength="10" placeholder="Enter PIN (default: 4829)" />
+          <input id="pinInp" type="password" placeholder="Enter PIN" />
         </div>
-        <div class="actions-row" style="justify-content: center;">
-          <button class="btn btn-primary" type="button" onclick="unlockFleetAdmin()">Unlock Admin</button>
-        </div>
-        <div id="pinBanner" class="banner"></div>
+        <button class="btn" onclick="unlockAdmin()">Unlock</button>
+        <div id="pMsg" class="msg" style="color:#b91c1c;"></div>
       </div>
 
-      <div id="adminDashboard" class="hidden">
-        <div class="card">
-          <div class="toolbar">
-            <div>
-              <h2 style="margin: 0;">Fleet Overview & Service Alerts</h2>
-              <p class="subtitle" style="margin: 4px 0 0;">Summary of logged running hours, fuel, distance, and service intervals.</p>
-            </div>
-            <div class="actions-row" style="margin-top: 0;">
-              <button class="btn btn-success btn-sm" type="button" onclick="exportFleetCsv()">Export CSV</button>
-              <button class="btn btn-secondary btn-sm" type="button" onclick="lockFleetAdmin()">Lock</button>
-            </div>
-          </div>
-
-          <div class="kpi-grid">
-            <div class="kpi">
-              <div class="label">Total Reports</div>
-              <div id="kpiReportsCount" class="val">0</div>
-            </div>
-            <div class="kpi">
-              <div class="label">Running Hours</div>
-              <div id="kpiTotalHours" class="val">0.0 h</div>
-            </div>
-            <div class="kpi">
-              <div class="label">Fuel Issued</div>
-              <div id="kpiTotalFuel" class="val">0.0 L</div>
-            </div>
-            <div class="kpi">
-              <div class="label">Total Distance</div>
-              <div id="kpiTotalKm" class="val">0.0 km</div>
-            </div>
-          </div>
-
-          <div id="serviceAlerts" class="alert-list"></div>
+      <div id="dashBox" class="hidden">
+        <h2>Fleet Reports & Vehicles</h2>
+        <div class="field">
+          <label>Vehicles List (comma separated)</label>
+          <input id="vehListInp" type="text" />
         </div>
-
-        <div class="card">
-          <h2>Daily Reports Log</h2>
-          <p class="subtitle">Filter by load status or search by driver, vehicle, or site.</p>
-          <div class="toolbar">
-            <div class="filter-group">
-              <button class="filter-btn active" type="button" onclick="setLoadFilter('all', this)">All</button>
-              <button class="filter-btn" type="button" onclick="setLoadFilter('Normal Load', this)">Normal Load</button>
-              <button class="filter-btn" type="button" onclick="setLoadFilter('Overload', this)">Overload</button>
-              <button class="filter-btn" type="button" onclick="setLoadFilter('Idle / Standby', this)">Idle / Standby</button>
-            </div>
-            <div style="min-width: 220px; flex: 1; max-width: 320px;">
-              <input id="adminSearch" type="search" placeholder="Search driver, vehicle, site..." oninput="renderFleetTable()" />
-            </div>
-          </div>
-
-          <div class="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>Date</th>
-                  <th>Driver</th>
-                  <th>Vehicle / Equipment</th>
-                  <th>Site</th>
-                  <th>Hours</th>
-                  <th>Fuel (L)</th>
-                  <th>Odo Start</th>
-                  <th>Odo End</th>
-                  <th>Total KM</th>
-                  <th>Load Status</th>
-                </tr>
-              </thead>
-              <tbody id="reportsTbody">
-                <tr><td colspan="10" class="empty-state">No reports logged yet.</td></tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
-
-        <div class="card">
-          <h2>Fleet Settings</h2>
-          <p class="subtitle">Update vehicles/equipment list (comma-separated), service alert interval, or Admin PIN.</p>
-          <div class="grid-3">
-            <div class="field">
-              <label for="vehicleMasterInput">Vehicles / Equipment List</label>
-              <input id="vehicleMasterInput" type="text" placeholder="TS09UA1234, DG-250, ..." />
-            </div>
-            <div class="field">
-              <label for="serviceIntervalInput">Service Interval (Hours)</label>
-              <input id="serviceIntervalInput" type="number" step="1" min="1" placeholder="250" />
-            </div>
-            <div class="field">
-              <label for="newAdminPinInput">New Admin PIN (min 4 digits)</label>
-              <input id="newAdminPinInput" type="password" inputmode="numeric" placeholder="Leave blank to keep current" />
-            </div>
-          </div>
-          <div class="actions-row">
-            <button class="btn btn-primary" type="button" onclick="saveFleetSettings()">Save Settings</button>
-          </div>
-          <div id="settingsBanner" class="banner"></div>
+        <button class="btn" onclick="saveVehicles()">Save Vehicles</button>
+        <div id="aMsg" class="msg"></div>
+        <br /><br />
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr><th>Date</th><th>Driver</th><th>Vehicle</th><th>Site</th><th>Hours</th><th>Fuel</th></tr>
+            </thead>
+            <tbody id="repBody"></tbody>
+          </table>
         </div>
       </div>
     </section>
   </main>
+
+  <script>
+    var DEF_VEH = ["TS09UA1234", "TS09T1236", "DG-250", "Hydra-14", "HAMM HC 139iD", "JCB Vibromax"];
+    var UNLOCKED = false;
+
+    function getVehs() {
+      try {
+        var r = JSON.parse(localStorage.getItem("fleet_vehs") || "null");
+        if (Array.isArray(r) && r.length) return r;
+      } catch (e) {}
+      return DEF_VEH.slice();
+    }
+
+    function loadVehDropdown() {
+      var list = getVehs();
+      var sel = document.getElementById("fVehicle");
+      var h = '<option value="">-- Select Vehicle / Equipment --</option>';
+      for (var i = 0; i < list.length; i++) {
+        h += '<option value="' + list[i].replace(/"/g, "&quot;") + '">' + list[i] + '</option>';
+      }
+      h += '<option value="__OTHER__">+ Other (Type Manually)</option>';
+      sel.innerHTML = h;
+      var inp = document.getElementById("vehListInp");
+      if (inp) inp.value = list.join(", ");
+    }
+
+    function toggleCustomVeh() {
+      var v = document.getElementById("fVehicle").value;
+      document.getElementById("customVehBox").classList.toggle("hidden", v !== "__OTHER__");
+    }
+
+    function saveVehicles() {
+      var parts = document.getElementById("vehListInp").value.split(",").map(function(s){return s.trim();}).filter(Boolean);
+      if (parts.length) {
+        localStorage.setItem("fleet_vehs", JSON.stringify(parts));
+        loadVehDropdown();
+        document.getElementById("aMsg").textContent = "Vehicles saved!";
+      }
+    }
+
+    function switchTab(t) {
+      var d = t === "driver";
+      document.getElementById("driverView").classList.toggle("hidden", !d);
+      document.getElementById("adminView").classList.toggle("hidden", d);
+      document.getElementById("btnDriver").classList.toggle("active", d);
+      document.getElementById("btnAdmin").classList.toggle("active", !d);
+      if (!d) {
+        document.getElementById("pinBox").classList.toggle("hidden", UNLOCKED);
+        document.getElementById("dashBox").classList.toggle("hidden", !UNLOCKED);
+        if (UNLOCKED) renderRows();
+      }
+    }
+
+    function unlockAdmin() {
+      if (document.getElementById("pinInp").value.trim() === "4829") {
+        UNLOCKED = true;
+        document.getElementById("pinBox").classList.add("hidden");
+        document.getElementById("dashBox").classList.remove("hidden");
+        document.getElementById("pMsg").textContent = "";
+        renderRows();
+      } else {
+        document.getElementById("pMsg").textContent = "Wrong PIN";
+      }
+    }
+
+    function getReports() {
+      try { return JSON.parse(localStorage.getItem("fleet_reps") || "[]"); } catch (e) { return []; }
+    }
+
+    function submitReport(e) {
+      e.preventDefault();
+      var sel = document.getElementById("fVehicle").value;
+      var veh = sel === "__OTHER__" ? document.getElementById("fCustomVeh").value.trim() : sel;
+      var rec = {
+        date: document.getElementById("fDate").value,
+        driver: document.getElementById("fDriver").value.trim(),
+        veh: veh,
+        site: document.getElementById("fSite").value.trim(),
+        hrs: document.getElementById("fHours").value,
+        fuel: document.getElementById("fFuel").value || "0"
+      };
+      if (!rec.veh) { alert("Please select or enter vehicle"); return false; }
+      var list = getReports();
+      list.unshift(rec);
+      localStorage.setItem("fleet_reps", JSON.stringify(list));
+      document.getElementById("dMsg").textContent = "Saved: " + rec.driver + " (" + rec.veh + ")";
+      document.getElementById("fDriver").value = "";
+      document.getElementById("fCustomVeh").value = "";
+      document.getElementById("fSite").value = "";
+      document.getElementById("fHours").value = "";
+      document.getElementById("fFuel").value = "";
+      if (UNLOCKED) renderRows();
+      return false;
+    }
+
+    function renderRows() {
+      var list = getReports();
+      var tb = document.getElementById("repBody");
+      if (!list.length) {
+        tb.innerHTML = '<tr><td colspan="6">No reports yet</td></tr>';
+        return;
+      }
+      tb.innerHTML = list.map(function(r){
+        return "<tr><td>"+r.date+"</td><td>"+r.driver+"</td><td>"+r.veh+"</td><td>"+r.site+"</td><td>"+r.hrs+"</td><td>"+r.fuel+"</td></tr>";
+      }).join("");
+    }
+
+    document.addEventListener("DOMContentLoaded", function() {
+      document.getElementById("fDate").value = new Date().toISOString().slice(0, 10);
+      loadVehDropdown();
+    });
+  </script>
 </body>
 </html>
