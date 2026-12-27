@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Company Fleet — Admin Panel</title>
+  <link rel="icon" type="image/png" href="./1797262954933.png" />
+  <style>
+    :root { --bg: #f4f6f9; --surface: #ffffff; --surface-alt: #f8fafc; --text: #0f172a; --muted: #64748b; --primary: #1d4ed8; --success: #15803d; --success-bg: #dcfce7; --warn: #b45309; --warn-bg: #fef3c7; --danger: #b91c1c; --danger-bg: #fee2e2; --border: #e2e8f0; --radius: 12px; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; background: var(--bg); color: var(--text); }
+    main { max-width: 1120px; margin: 24px auto; padding: 0 20px 48px; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; margin-bottom: 20px; }
+    .pin-box { max-width: 360px; margin: 60px auto; text-align: center; }
+    .field { display: flex; flex-direction: column; gap: 6px; text-align: left; }
+    label { font-size: 0.85rem; font-weight: 600; }
+    input { width: 100%; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 0.92rem; }
+    .btn { padding: 10px 16px; border-radius: 8px; border: 0; font-weight: 600; cursor: pointer; background: var(--primary); color: #fff; }
+    .btn-success { background: var(--success); }
+    .btn-secondary { background: #e2e8f0; color: var(--text); }
+    .btn-sm { padding: 6px 12px; font-size: 0.82rem; }
+    .actions-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; justify-content: center; }
+    .banner { padding: 10px 12px; border-radius: 8px; font-weight: 600; margin-top: 12px; display: none; }
+    .banner.show { display: block; }
+    .banner.err { background: var(--danger-bg); color: var(--danger); }
+    .banner.ok { background: var(--success-bg); color: var(--success); }
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin: 14px 0; }
+    .kpi { background: var(--surface-alt); border: 1px solid var(--border); border-radius: 10px; padding: 14px; }
+    .kpi .val { font-size: 1.4rem; font-weight: 700; margin-top: 4px; }
+    .alert-item { padding: 10px 14px; border-radius: 8px; font-size: 0.88rem; font-weight: 600; margin-bottom: 8px; }
+    .alert-item.due { background: var(--danger-bg); color: var(--danger); }
+    .alert-item.soon { background: var(--warn-bg); color: var(--warn); }
+    .alert-item.ok { background: var(--success-bg); color: var(--success); }
+    .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 10px; margin-top: 12px; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.86rem; background: #fff; }
+    th, td { padding: 10px 12px; border-bottom: 1px solid var(--border); white-space: nowrap; text-align: left; }
+    th { background: var(--surface-alt); }
+    .hidden { display: none !important; }
+  </style>
+  <script>
+    var ADMIN_PIN = "9153";
+    function getPin() {
+      try { var s = localStorage.getItem("company_fleet_admin_pin_v4"); if (s && s.length >= 4) return s; } catch (e) {}
+      return ADMIN_PIN;
+    }
+    function unlockAdmin() {
+      var v = (document.getElementById("pinInput").value || "").trim();
+      var b = document.getElementById("pinBanner");
+      if (v === getPin()) {
+        document.getElementById("pinGate").classList.add("hidden");
+        document.getElementById("dash").classList.remove("hidden");
+        renderDash();
+      } else {
+        b.className = "banner show err";
+        b.textContent = "Invalid PIN.";
+      }
+    }
+    function lockAdmin() {
+      document.getElementById("pinInput").value = "";
+      document.getElementById("dash").classList.add("hidden");
+      document.getElementById("pinGate").classList.remove("hidden");
+    }
+    function saveNewPin() {
+      var p = (document.getElementById("newPin").value || "").trim();
+      var b = document.getElementById("pinSaveBanner");
+      if (p.length < 4) { b.className = "banner show err"; b.textContent = "Min 4 digits."; return; }
+      localStorage.setItem("company_fleet_admin_pin_v4", p);
+      document.getElementById("newPin").value = "";
+      b.className = "banner show ok"; b.textContent = "PIN updated.";
+    }
+    function readReports() {
+      try { return JSON.parse(localStorage.getItem("company_fleet_reports_v1") || "[]"); } catch (e) { return []; }
+    }
+    function esc(s) { return String(s || "").replace(/[&<>"']/g, function (m) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]; }); }
+    function renderDash() {
+      var list = readReports();
+      var hrs = 0, fuel = 0, km = 0, byVeh = {};
+      list.forEach(function (r) {
+        var h = parseFloat(r.runningHours) || 0;
+        hrs += h; fuel += parseFloat(r.fuelLiters) || 0; km += parseFloat(r.totalKm) || 0;
+        var k = r.vehicleNo || "Unknown"; byVeh[k] = (byVeh[k] || 0) + h;
+      });
+      document.getElementById("kCount").textContent = list.length;
+      document.getElementById("kHrs").textContent = hrs.toFixed(1) + " h";
+      document.getElementById("kFuel").textContent = fuel.toFixed(1) + " L";
+      document.getElementById("kKm").textContent = km.toFixed(1) + " km";
+
+      var alerts = document.getElementById("alerts");
+      var keys = Object.keys(byVeh);
+      alerts.innerHTML = keys.length ? keys.map(function (k) {
+        var vh = byVeh[k], rem = 250 - (vh % 250);
+        var cls = (vh > 0 && vh % 250 === 0) ? "due" : (rem <= 25 ? "soon" : "ok");
+        return '<div class="alert-item ' + cls + '">' + esc(k) + ' — ' + vh.toFixed(1) + ' hrs (' + rem.toFixed(1) + ' hrs to next 250h service)</div>';
+      }).join("") : '<div class="alert-item ok">No reports logged yet.</div>';
+
+      var q = (document.getElementById("q").value || "").toLowerCase();
+      var rows = list.filter(function (r) { return !q || JSON.stringify(r).toLowerCase().indexOf(q) !== -1; });
+      document.getElementById("tbody").innerHTML = rows.length ? rows.map(function (r) {
+        return "<tr><td>" + esc(r.reportDate) + "</td><td>" + esc(r.driverName) + "</td><td>" + esc(r.vehicleNo) + "</td><td>" + esc(r.siteLocation) + "</td><td>" + (parseFloat(r.runningHours) || 0).toFixed(1) + "</td><td>" + (parseFloat(r.fuelLiters) || 0).toFixed(1) + "</td><td>" + (parseFloat(r.totalKm) || 0).toFixed(1) + "</td><td>" + esc(r.loadStatus) + "</td></tr>";
+      }).join("") : '<tr><td colspan="8" style="text-align:center;padding:20px;">No reports.</td></tr>';
+    }
+    function exportCsv() {
+      var list = readReports();
+      if (!list.length) return alert("No data.");
+      var lines = ["Date,Driver,Vehicle,Site,Hours,Fuel,TotalKM,Status"];
+      list.forEach(function (r) {
+        lines.push([r.reportDate, r.driverName, r.vehicleNo, r.siteLocation, r.runningHours, r.fuelLiters, r.totalKm, r.loadStatus].map(function (v) { return '"' + String(v || "").replace(/"/g, '""') + '"'; }).join(","));
+      });
+      var a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([lines.join("\n")], { type: "text/csv" }));
+      a.download = "fleet-reports.csv"; a.click();
+    }
+  </script>
+</head>
+<body>
+  <main>
+    <div id="pinGate" class="card pin-box">
+      <h2>Admin Login</h2>
+      <div class="field"><label for="pinInput">Password / PIN</label><input id="pinInput" type="password" inputmode="numeric" /></div>
+      <div class="actions-row"><button class="btn" onclick="unlockAdmin()">Login</button></div>
+      <div id="pinBanner" class="banner"></div>
+    </div>
+    <div id="dash" class="hidden">
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+          <h2 style="margin:0;">Admin Dashboard</h2>
+          <div style="display:flex;gap:8px;">
+            <button class="btn btn-success btn-sm" onclick="exportCsv()">Export CSV</button>
+            <button class="btn btn-secondary btn-sm" onclick="lockAdmin()">Lock</button>
+          </div>
+        </div>
+        <div class="kpi-grid">
+          <div class="kpi"><div>Reports</div><div id="kCount" class="val">0</div></div>
+          <div class="kpi"><div>Hours</div><div id="kHrs" class="val">0.0 h</div></div>
+          <div class="kpi"><div>Fuel</div><div id="kFuel" class="val">0.0 L</div></div>
+          <div class="kpi"><div>KM</div><div id="kKm" class="val">0.0 km</div></div>
+        </div>
+        <div id="alerts"></div>
+      </div>
+      <div class="card">
+        <input id="q" type="search" placeholder="Search reports..." oninput="renderDash()" style="max-width:320px;" />
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Date</th><th>Driver</th><th>Vehicle</th><th>Site</th><th>Hours</th><th>Fuel</th><th>KM</th><th>Status</th></tr></thead>
+            <tbody id="tbody"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Change Admin PIN</h3>
+        <div style="display:flex;gap:10px;max-width:360px;align-items:center;">
+          <input id="newPin" type="password" inputmode="numeric" placeholder="New 4+ digit PIN" />
+          <button class="btn btn-sm" onclick="saveNewPin()">Save</button>
+        </div>
+        <div id="pinSaveBanner" class="banner"></div>
+      </div>
+    </div>
+  </main>
+</body>
+</html>
