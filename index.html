@@ -23,7 +23,7 @@
     .brand { display: flex; align-items: center; gap: 12px; }
     .brand-icon { width: 40px; height: 40px; border-radius: 10px; object-fit: cover; border: 1px solid var(--border); }
     .brand h1 { margin: 0; font-size: 1.25rem; font-weight: 700; }
-    .status-pill { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; font-size: 0.78rem; font-weight: 600; background: var(--warn-bg); color: var(--warn); }
+    .status-pill { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; font-size: 0.78rem; font-weight: 600; background: var(--success-bg); color: var(--success); }
     .status-dot { width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
     main { max-width: 1120px; margin: 24px auto; padding: 0 20px 48px; }
     .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; box-shadow: var(--shadow); }
@@ -44,8 +44,23 @@
     .hidden { display: none !important; }
   </style>
   <script>
+    // ఇక్కడ మీ Google Apps Script Web App URL ను పేస్ట్ చేయండి
+    var CLOUD_SHEET_URL = "PASTE_YOUR_GOOGLE_APPS_SCRIPT_WEB_APP_URL_HERE";
+
     window.FLEET_MEM_LIST = [];
     window.DEFAULT_VEHICLES = ["TS09UA1234", "TS09T1236", "DG-250 (Generator)", "Hydra-14 (14T Crane)", "HAMM HC 139iD (Compactor)", "JCB Vibromax (Roller)"];
+
+    function sendToCloudSheet(item) {
+      if (!CLOUD_SHEET_URL || CLOUD_SHEET_URL.indexOf("http") !== 0) return;
+      try {
+        fetch(CLOUD_SHEET_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(item)
+        });
+      } catch (e) {}
+    }
 
     function getVehicleList() {
       try { var r = window.localStorage.getItem("company_fleet_vehicles_v1"); if (r) { var a = JSON.parse(r); if (Array.isArray(a) && a.length) return a; } } catch (e) {}
@@ -136,8 +151,10 @@
         createdAt: Date.now()
       };
 
+      // లోకల్‌గా సేవ్ చేయడం + Google Sheet కు పంపడం
       fleetWriteLocal([item].concat(fleetReadLocal()));
-      fleetSetBanner("ok", "Saved! Report for " + drv + " (" + veh + ") saved.");
+      sendToCloudSheet(item);
+      fleetSetBanner("ok", "Saved! Report for " + drv + " (" + veh + ") sent.");
 
       if (drvEl) drvEl.value = "";
       if (selEl) selEl.value = "";
