@@ -38,7 +38,10 @@
     .hidden { display: none !important; }
   </style>
   <script>
+    // ఇక్కడ కూడా అదే Google Apps Script Web App URL ను పేస్ట్ చేయండి
+    var CLOUD_SHEET_URL = "PASTE_YOUR_GOOGLE_APPS_SCRIPT_WEB_APP_URL_HERE";
     var ADMIN_PIN = "9153";
+
     function getPin() {
       try { var s = localStorage.getItem("company_fleet_admin_pin_v4"); if (s && s.length >= 4) return s; } catch (e) {}
       return ADMIN_PIN;
@@ -50,6 +53,7 @@
         document.getElementById("pinGate").classList.add("hidden");
         document.getElementById("dash").classList.remove("hidden");
         renderDash();
+        loadCloudReports();
       } else {
         b.className = "banner show err";
         b.textContent = "Invalid PIN.";
@@ -67,6 +71,37 @@
       localStorage.setItem("company_fleet_admin_pin_v4", p);
       document.getElementById("newPin").value = "";
       b.className = "banner show ok"; b.textContent = "PIN updated.";
+    }
+    function loadCloudReports() {
+      if (!CLOUD_SHEET_URL || CLOUD_SHEET_URL.indexOf("http") !== 0) return;
+      var status = document.getElementById("syncStatus");
+      if (status) status.textContent = "Syncing...";
+      fetch(CLOUD_SHEET_URL)
+        .then(function (res) { return res.json(); })
+        .then(function (rows) {
+          if (!Array.isArray(rows)) return;
+          var mapped = rows.slice().reverse().map(function (r) {
+            return {
+              reportDate: r.Date || "",
+              driverName: r.Driver || "",
+              vehicleNo: r.Vehicle || "",
+              siteLocation: r.Site || "",
+              runningHours: parseFloat(r.Hours) || 0,
+              fuelLiters: parseFloat(r.Fuel) || 0,
+              odoStart: parseFloat(r.OdoStart) || 0,
+              odoEnd: parseFloat(r.OdoEnd) || 0,
+              totalKm: parseFloat(r.TotalKM) || 0,
+              loadStatus: r.Status || "Normal Load",
+              remarks: r.Remarks || ""
+            };
+          });
+          localStorage.setItem("company_fleet_reports_v1", JSON.stringify(mapped));
+          renderDash();
+          if (status) status.textContent = "Live Data Updated";
+        })
+        .catch(function () {
+          if (status) status.textContent = "Sync Failed (Check URL)";
+        });
     }
     function readReports() {
       try { return JSON.parse(localStorage.getItem("company_fleet_reports_v1") || "[]"); } catch (e) { return []; }
@@ -123,8 +158,12 @@
     <div id="dash" class="hidden">
       <div class="card">
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
-          <h2 style="margin:0;">Admin Dashboard</h2>
-          <div style="display:flex;gap:8px;">
+          <div>
+            <h2 style="margin:0;">Admin Dashboard</h2>
+            <small id="syncStatus" style="color:#64748b;font-weight:600;"></small>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn btn-sm" onclick="loadCloudReports()">Refresh Live Data</button>
             <button class="btn btn-success btn-sm" onclick="exportCsv()">Export CSV</button>
             <button class="btn btn-secondary btn-sm" onclick="lockAdmin()">Lock</button>
           </div>
