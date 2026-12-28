@@ -44,7 +44,6 @@
     .hidden { display: none !important; }
   </style>
   <script>
-    // ఇక్కడ మీ Google Apps Script Web App URL ను పేస్ట్ చేయండి
     var CLOUD_SHEET_URL = "PASTE_YOUR_GOOGLE_APPS_SCRIPT_WEB_APP_URL_HERE";
 
     window.FLEET_MEM_LIST = [];
@@ -108,6 +107,40 @@
       var t = document.getElementById("odoTotal");
       if (t) t.value = (!isNaN(s) && !isNaN(e) && e > s) ? (e - s).toFixed(1) : "0.0";
     }
+    function applyShiftDefaults() {
+      var shift = document.getElementById("shiftType").value;
+      var startEl = document.getElementById("startTime");
+      var endEl = document.getElementById("endTime");
+      if (shift === "Morning") {
+        startEl.value = "08:00";
+        endEl.value = "18:00";
+      } else if (shift === "Night") {
+        startEl.value = "20:00";
+        endEl.value = "03:00";
+      }
+      calcAutoHours();
+    }
+    function calcAutoHours() {
+      var sVal = document.getElementById("startTime").value;
+      var eVal = document.getElementById("endTime").value;
+      var bHrs = parseFloat(document.getElementById("breakdownHours").value) || 0;
+      var outEl = document.getElementById("runningHours");
+
+      if (!sVal || !eVal) { outEl.value = "0.0"; return; }
+
+      var sParts = sVal.split(":").map(Number);
+      var eParts = eVal.split(":").map(Number);
+      var startMin = sParts[0] * 60 + sParts[1];
+      var endMin = eParts[0] * 60 + eParts[1];
+
+      if (endMin < startMin) {
+        endMin += 24 * 60;
+      }
+
+      var totalHrs = (endMin - startMin) / 60;
+      var netHrs = Math.max(0, totalHrs - bHrs);
+      outEl.value = netHrs.toFixed(1);
+    }
     function saveFleetReport(ev) {
       if (ev && typeof ev.preventDefault === "function") ev.preventDefault();
       var dateEl = document.getElementById("reportDate");
@@ -115,6 +148,10 @@
       var selEl = document.getElementById("vehicleSelect");
       var customVehEl = document.getElementById("vehicleNoCustom");
       var siteEl = document.getElementById("siteLocation");
+      var shiftEl = document.getElementById("shiftType");
+      var startEl = document.getElementById("startTime");
+      var endEl = document.getElementById("endTime");
+      var brkEl = document.getElementById("breakdownHours");
       var hrsEl = document.getElementById("runningHours");
       var fuelEl = document.getElementById("fuelLiters");
       var odoSEl = document.getElementById("odoStart");
@@ -128,13 +165,20 @@
       var hrs = parseFloat(hrsEl?.value) || 0;
 
       if (!drv || !veh || !site) {
-        fleetSetBanner("err", "Please select Vehicle and fill Driver Name, Site, and Running Hours.");
+        fleetSetBanner("err", "Please select Vehicle and fill Driver Name and Site.");
         return false;
       }
 
       var sNum = parseFloat(odoSEl?.value) || 0;
       var eNum = parseFloat(odoEEl?.value) || 0;
       var tKm = (eNum > sNum) ? (eNum - sNum) : 0;
+
+      var shiftTxt = shiftEl?.value || "Morning";
+      var sTime = startEl?.value || "08:00";
+      var eTime = endEl?.value || "18:00";
+      var bHrs = parseFloat(brkEl?.value) || 0;
+      var extraNote = "[" + shiftTxt + ": " + sTime + "-" + eTime + (bHrs > 0 ? ", Breakdown/Repair: " + bHrs + "h" : "") + "] ";
+      var finalRemarks = extraNote + String(remEl?.value || "").trim();
 
       var item = {
         reportDate: dateEl?.value || fleetTodayStr(),
@@ -147,25 +191,26 @@
         runningHours: hrs,
         fuelLiters: parseFloat(fuelEl?.value) || 0,
         loadStatus: statEl?.value || "Normal Load",
-        remarks: String(remEl?.value || "").trim(),
+        remarks: finalRemarks,
         createdAt: Date.now()
       };
 
-      // లోకల్‌గా సేవ్ చేయడం + Google Sheet కు పంపడం
       fleetWriteLocal([item].concat(fleetReadLocal()));
       sendToCloudSheet(item);
-      fleetSetBanner("ok", "Saved! Report for " + drv + " (" + veh + ") sent.");
+      fleetSetBanner("ok", "Saved! Report for " + drv + " (" + veh + ", " + hrs.toFixed(1) + " hrs) sent.");
 
       if (drvEl) drvEl.value = "";
       if (selEl) selEl.value = "";
       if (customVehEl) customVehEl.value = "";
       onVehicleSelectChange();
       if (siteEl) siteEl.value = "";
-      if (hrsEl) hrsEl.value = "";
       if (fuelEl) fuelEl.value = "";
       if (odoSEl) odoSEl.value = "";
       if (odoEEl) odoEEl.value = "";
       if (remEl) remEl.value = "";
+      if (brkEl) brkEl.value = "0";
+      if (shiftEl) shiftEl.value = "Morning";
+      applyShiftDefaults();
       updateOdoTotal();
       if (dateEl) dateEl.value = fleetTodayStr();
       return false;
@@ -174,6 +219,7 @@
       renderVehicleDropdown();
       var dEl = document.getElementById("reportDate");
       if (dEl && !dEl.value) dEl.value = fleetTodayStr();
+      applyShiftDefaults();
       updateOdoTotal();
     });
   </script>
@@ -192,7 +238,7 @@
   <main>
     <div class="card">
       <h2>Driver / Operator Daily Report</h2>
-      <p class="subtitle">Select vehicle, enter running hours, odometer readings, and fuel/load details.</p>
+      <p class="subtitle">Select shift (Morning/Night), enter breakdown/repair hours if any, and submit.</p>
       <form onsubmit="return saveFleetReport(event)">
         <div class="grid-3">
           <div class="field"><label for="reportDate">Date *</label><input id="reportDate" type="date" required /></div>
@@ -205,15 +251,28 @@
         </div>
         <div class="grid-3" style="margin-top:14px;">
           <div class="field"><label for="siteLocation">Site / Location *</label><input id="siteLocation" type="text" placeholder="e.g., Hyderabad Site" required /></div>
-          <div class="field"><label for="runningHours">Running Hours / Reading *</label><input id="runningHours" type="number" step="0.1" min="0" required /></div>
+          <div class="field">
+            <label for="shiftType">Shift *</label>
+            <select id="shiftType" onchange="applyShiftDefaults()" required>
+              <option value="Morning">Morning Shift (8 AM - 6 PM)</option>
+              <option value="Night">Night Shift (8 PM - 3 AM)</option>
+              <option value="Custom">Custom Time</option>
+            </select>
+          </div>
           <div class="field"><label for="fuelLiters">Fuel Issued (Liters)</label><input id="fuelLiters" type="number" step="0.1" min="0" /></div>
         </div>
         <div class="grid-3" style="margin-top:14px;">
+          <div class="field"><label for="startTime">Start Time *</label><input id="startTime" type="time" value="08:00" oninput="calcAutoHours()" required /></div>
+          <div class="field"><label for="endTime">End Time *</label><input id="endTime" type="time" value="18:00" oninput="calcAutoHours()" required /></div>
+          <div class="field"><label for="breakdownHours">Breakdown / Repair (Hrs)</label><input id="breakdownHours" type="number" step="0.5" min="0" value="0" oninput="calcAutoHours()" placeholder="e.g., 1.5" /></div>
+        </div>
+        <div class="grid-3" style="margin-top:14px;">
+          <div class="field"><label for="runningHours">Net Running Hours (Auto)</label><input id="runningHours" type="number" step="0.1" readonly value="10.0" /></div>
           <div class="field"><label for="odoStart">Odometer Start</label><input id="odoStart" type="number" step="0.1" min="0" oninput="updateOdoTotal()" /></div>
           <div class="field"><label for="odoEnd">Odometer End</label><input id="odoEnd" type="number" step="0.1" min="0" oninput="updateOdoTotal()" /></div>
-          <div class="field"><label for="odoTotal">Total KM</label><input id="odoTotal" type="text" readonly value="0.0" /></div>
         </div>
-        <div class="grid-2" style="margin-top:14px;">
+        <div class="grid-3" style="margin-top:14px;">
+          <div class="field"><label for="odoTotal">Total KM</label><input id="odoTotal" type="text" readonly value="0.0" /></div>
           <div class="field">
             <label for="loadStatus">Load Status</label>
             <select id="loadStatus">
