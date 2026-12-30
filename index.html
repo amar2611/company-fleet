@@ -3,292 +3,555 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Company Fleet — Driver Entry</title>
-  <link rel="manifest" href="./manifest.json" />
-  <link rel="icon" type="image/png" href="./1797262954933.png" />
-  <link rel="apple-touch-icon" href="./1797262954933.png" />
-  <meta name="theme-color" content="#1d4ed8" />
+  <title>Company Fleet — Driver & Admin App</title>
   <style>
     :root {
-      --bg: #f4f6f9; --surface: #ffffff; --text: #0f172a; --muted: #64748b;
-      --primary: #1d4ed8; --success: #15803d; --success-bg: #dcfce7;
-      --warn: #b45309; --warn-bg: #fef3c7; --danger: #b91c1c; --danger-bg: #fee2e2;
-      --border: #e2e8f0; --radius: 12px;
-      --shadow: 0 1px 3px rgba(15, 23, 42, 0.08), 0 1px 2px rgba(15, 23, 42, 0.05);
+      --bg: #f3f5f9;
+      --card: #ffffff;
+      --navy: #0f172a;
+      --slate: #475569;
+      --line: #cbd5e1;
+      --amber: #d97706;
+      --amber-soft: #fef3c7;
+      --blue: #2563eb;
+      --green: #16a34a;
     }
     * { box-sizing: border-box; }
-    body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; background: var(--bg); color: var(--text); line-height: 1.5; }
-    header { background: var(--surface); border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 20; box-shadow: var(--shadow); }
-    .header-inner { max-width: 1120px; margin: 0 auto; padding: 14px 20px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
-    .brand { display: flex; align-items: center; gap: 12px; }
-    .brand-icon { width: 40px; height: 40px; border-radius: 10px; object-fit: cover; border: 1px solid var(--border); }
-    .brand h1 { margin: 0; font-size: 1.25rem; font-weight: 700; }
-    .status-pill { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; font-size: 0.78rem; font-weight: 600; background: var(--success-bg); color: var(--success); }
-    .status-dot { width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
-    main { max-width: 1120px; margin: 24px auto; padding: 0 20px 48px; }
-    .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; box-shadow: var(--shadow); }
-    .card h2 { margin: 0 0 6px; font-size: 1.1rem; }
-    .card p.subtitle { margin: 0 0 18px; color: var(--muted); font-size: 0.9rem; }
-    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
-    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; }
-    .field { display: flex; flex-direction: column; gap: 6px; }
-    label { font-size: 0.84rem; font-weight: 600; color: #334155; }
-    input, select { width: 100%; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 0.92rem; font-family: inherit; background: #fff; color: var(--text); }
-    input[readonly] { background: #f8fafc; font-weight: 600; }
-    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 10px 16px; border-radius: 8px; font-size: 0.9rem; font-weight: 600; border: 1px solid transparent; cursor: pointer; background: var(--primary); color: #fff; }
-    .actions-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
-    .banner { padding: 12px 14px; border-radius: 8px; font-size: 0.9rem; font-weight: 600; margin-top: 14px; display: none; }
-    .banner.show { display: block; }
-    .banner.ok { background: var(--success-bg); color: var(--success); border: 1px solid #86efac; }
-    .banner.err { background: var(--danger-bg); color: var(--danger); border: 1px solid #fca5a5; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--navy);
+    }
+    .shell { max-width: 540px; margin: 0 auto; min-height: 100vh; padding: 12px; }
+    .topbar {
+      background: var(--navy);
+      color: #fff;
+      border-radius: 16px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .btn {
+      border: 0;
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 13px;
+    }
+    .btn-dark { background: #1e293b; color: #fff; border: 1px solid #334155; }
+    .btn-amber { background: var(--amber); color: #fff; }
+    .btn-primary { background: var(--navy); color: #fff; width: 100%; padding: 12px; font-size: 15px; }
+    .btn-green { background: var(--green); color: #fff; }
+    .grid-2x4 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .tile {
+      background: var(--card);
+      border: 1px solid #e2e8f0;
+      border-radius: 16px;
+      padding: 16px 14px;
+      text-align: left;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05);
+    }
+    .tile-icon { font-size: 24px; margin-bottom: 6px; }
+    .tile-title { font-weight: 700; font-size: 15px; }
+    .tile-sub { font-size: 12px; color: var(--slate); margin-top: 2px; }
+    .card {
+      background: var(--card);
+      border: 1px solid #e2e8f0;
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    h2, h3 { margin: 0 0 10px; }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    label { display: block; font-size: 12px; font-weight: 600; color: var(--slate); margin: 8px 0 4px; }
+    input, select, textarea {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      font-size: 14px;
+      background: #fff;
+      color: var(--navy);
+    }
+    .cascade-box {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 10px;
+      margin-top: 8px;
+    }
     .hidden { display: none !important; }
+    .log-item {
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 10px;
+      margin-top: 8px;
+      background: #f8fafc;
+      font-size: 13px;
+    }
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      background: var(--amber-soft);
+      color: #92400e;
+    }
+    .toast {
+      position: fixed;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--navy);
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      z-index: 999;
+    }
   </style>
-  <script>
-    var CLOUD_SHEET_URL = "PASTE_YOUR_GOOGLE_APPS_SCRIPT_WEB_APP_URL_HERE";
-
-    window.FLEET_MEM_LIST = [];
-    window.DEFAULT_VEHICLES = ["TS09UA1234", "TS09T1236", "DG-250 (Generator)", "Hydra-14 (14T Crane)", "HAMM HC 139iD (Compactor)", "JCB Vibromax (Roller)"];
-
-    function sendToCloudSheet(item) {
-      if (!CLOUD_SHEET_URL || CLOUD_SHEET_URL.indexOf("http") !== 0) return;
-      try {
-        fetch(CLOUD_SHEET_URL, {
-          method: "POST",
-          mode: "no-cors",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify(item)
-        });
-      } catch (e) {}
-    }
-
-    function getVehicleList() {
-      try { var r = window.localStorage.getItem("company_fleet_vehicles_v1"); if (r) { var a = JSON.parse(r); if (Array.isArray(a) && a.length) return a; } } catch (e) {}
-      return window.DEFAULT_VEHICLES.slice();
-    }
-    function renderVehicleDropdown() {
-      var sel = document.getElementById("vehicleSelect");
-      if (!sel) return;
-      var list = getVehicleList();
-      var html = '<option value="">-- Select Vehicle / Equipment --</option>';
-      for (var i = 0; i < list.length; i++) {
-        var v = String(list[i]).replace(/"/g, "&quot;");
-        html += '<option value="' + v + '">' + v + '</option>';
-      }
-      html += '<option value="__OTHER__">+ Other (Type Vehicle No.)</option>';
-      sel.innerHTML = html;
-    }
-    function onVehicleSelectChange() {
-      var sel = document.getElementById("vehicleSelect");
-      var wrap = document.getElementById("customVehicleWrap");
-      if (sel && wrap) wrap.classList.toggle("hidden", sel.value !== "__OTHER__");
-    }
-    function fleetSetBanner(type, text) {
-      var el = document.getElementById("driverBanner");
-      if (!el) return;
-      if (!text) { el.className = "banner"; el.textContent = ""; return; }
-      el.className = "banner show " + type;
-      el.textContent = text;
-    }
-    function fleetReadLocal() {
-      try { var r = window.localStorage.getItem("company_fleet_reports_v1"); if (r) { var p = JSON.parse(r); if (Array.isArray(p)) { window.FLEET_MEM_LIST = p; return p; } } } catch (e) {}
-      return window.FLEET_MEM_LIST || [];
-    }
-    function fleetWriteLocal(list) {
-      window.FLEET_MEM_LIST = list;
-      try { window.localStorage.setItem("company_fleet_reports_v1", JSON.stringify(list)); } catch (e) {}
-    }
-    function fleetTodayStr() {
-      var d = new Date();
-      return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
-    }
-    function updateOdoTotal() {
-      var s = parseFloat(document.getElementById("odoStart")?.value);
-      var e = parseFloat(document.getElementById("odoEnd")?.value);
-      var t = document.getElementById("odoTotal");
-      if (t) t.value = (!isNaN(s) && !isNaN(e) && e > s) ? (e - s).toFixed(1) : "0.0";
-    }
-    function applyShiftDefaults() {
-      var shift = document.getElementById("shiftType").value;
-      var startEl = document.getElementById("startTime");
-      var endEl = document.getElementById("endTime");
-      if (shift === "Morning") {
-        startEl.value = "08:00";
-        endEl.value = "18:00";
-      } else if (shift === "Night") {
-        startEl.value = "20:00";
-        endEl.value = "03:00";
-      }
-      calcAutoHours();
-    }
-    function calcAutoHours() {
-      var sVal = document.getElementById("startTime").value;
-      var eVal = document.getElementById("endTime").value;
-      var bHrs = parseFloat(document.getElementById("breakdownHours").value) || 0;
-      var outEl = document.getElementById("runningHours");
-
-      if (!sVal || !eVal) { outEl.value = "0.0"; return; }
-
-      var sParts = sVal.split(":").map(Number);
-      var eParts = eVal.split(":").map(Number);
-      var startMin = sParts[0] * 60 + sParts[1];
-      var endMin = eParts[0] * 60 + eParts[1];
-
-      if (endMin < startMin) {
-        endMin += 24 * 60;
-      }
-
-      var totalHrs = (endMin - startMin) / 60;
-      var netHrs = Math.max(0, totalHrs - bHrs);
-      outEl.value = netHrs.toFixed(1);
-    }
-    function saveFleetReport(ev) {
-      if (ev && typeof ev.preventDefault === "function") ev.preventDefault();
-      var dateEl = document.getElementById("reportDate");
-      var drvEl = document.getElementById("driverName");
-      var selEl = document.getElementById("vehicleSelect");
-      var customVehEl = document.getElementById("vehicleNoCustom");
-      var siteEl = document.getElementById("siteLocation");
-      var shiftEl = document.getElementById("shiftType");
-      var startEl = document.getElementById("startTime");
-      var endEl = document.getElementById("endTime");
-      var brkEl = document.getElementById("breakdownHours");
-      var hrsEl = document.getElementById("runningHours");
-      var fuelEl = document.getElementById("fuelLiters");
-      var odoSEl = document.getElementById("odoStart");
-      var odoEEl = document.getElementById("odoEnd");
-      var statEl = document.getElementById("loadStatus");
-      var remEl = document.getElementById("remarks");
-
-      var drv = String(drvEl?.value || "").trim();
-      var veh = selEl?.value === "__OTHER__" ? String(customVehEl?.value || "").trim() : String(selEl?.value || "").trim();
-      var site = String(siteEl?.value || "").trim();
-      var hrs = parseFloat(hrsEl?.value) || 0;
-
-      if (!drv || !veh || !site) {
-        fleetSetBanner("err", "Please select Vehicle and fill Driver Name and Site.");
-        return false;
-      }
-
-      var sNum = parseFloat(odoSEl?.value) || 0;
-      var eNum = parseFloat(odoEEl?.value) || 0;
-      var tKm = (eNum > sNum) ? (eNum - sNum) : 0;
-
-      var shiftTxt = shiftEl?.value || "Morning";
-      var sTime = startEl?.value || "08:00";
-      var eTime = endEl?.value || "18:00";
-      var bHrs = parseFloat(brkEl?.value) || 0;
-      var extraNote = "[" + shiftTxt + ": " + sTime + "-" + eTime + (bHrs > 0 ? ", Breakdown/Repair: " + bHrs + "h" : "") + "] ";
-      var finalRemarks = extraNote + String(remEl?.value || "").trim();
-
-      var item = {
-        reportDate: dateEl?.value || fleetTodayStr(),
-        driverName: drv,
-        vehicleNo: veh,
-        siteLocation: site,
-        odoStart: sNum,
-        odoEnd: eNum,
-        totalKm: tKm,
-        runningHours: hrs,
-        fuelLiters: parseFloat(fuelEl?.value) || 0,
-        loadStatus: statEl?.value || "Normal Load",
-        remarks: finalRemarks,
-        createdAt: Date.now()
-      };
-
-      fleetWriteLocal([item].concat(fleetReadLocal()));
-      sendToCloudSheet(item);
-      fleetSetBanner("ok", "Saved! Report for " + drv + " (" + veh + ", " + hrs.toFixed(1) + " hrs) sent.");
-
-      if (drvEl) drvEl.value = "";
-      if (selEl) selEl.value = "";
-      if (customVehEl) customVehEl.value = "";
-      onVehicleSelectChange();
-      if (siteEl) siteEl.value = "";
-      if (fuelEl) fuelEl.value = "";
-      if (odoSEl) odoSEl.value = "";
-      if (odoEEl) odoEEl.value = "";
-      if (remEl) remEl.value = "";
-      if (brkEl) brkEl.value = "0";
-      if (shiftEl) shiftEl.value = "Morning";
-      applyShiftDefaults();
-      updateOdoTotal();
-      if (dateEl) dateEl.value = fleetTodayStr();
-      return false;
-    }
-    document.addEventListener("DOMContentLoaded", function () {
-      renderVehicleDropdown();
-      var dEl = document.getElementById("reportDate");
-      if (dEl && !dEl.value) dEl.value = fleetTodayStr();
-      applyShiftDefaults();
-      updateOdoTotal();
-    });
-  </script>
 </head>
 <body>
-  <header>
-    <div class="header-inner">
-      <div class="brand">
-        <img src="./1797262954933.png" alt="Company Fleet Icon" class="brand-icon" onerror="this.style.display='none'" />
-        <h1>Company Fleet</h1>
-        <span class="status-pill"><span class="status-dot"></span><span>Driver Entry</span></span>
+  <div class="shell">
+    <div class="topbar">
+      <button id="backBtn" class="btn btn-dark hidden" onclick="goHome()">← Back to Dashboard</button>
+      <div>
+        <div id="headerTitle" style="font-weight:700;font-size:15px;">Company Fleet</div>
+        <div id="headerSub" style="font-size:11px;color:#cbd5e1;">Driver &amp; Admin App</div>
       </div>
+      <button class="btn btn-amber" onclick="openModule('admin')">Admin</button>
     </div>
-  </header>
 
-  <main>
-    <div class="card">
-      <h2>Driver / Operator Daily Report</h2>
-      <p class="subtitle">Select shift (Morning/Night), enter breakdown/repair hours if any, and submit.</p>
-      <form onsubmit="return saveFleetReport(event)">
-        <div class="grid-3">
-          <div class="field"><label for="reportDate">Date *</label><input id="reportDate" type="date" required /></div>
-          <div class="field"><label for="driverName">Driver / Operator Name *</label><input id="driverName" type="text" placeholder="e.g., Ramesh Kumar" required /></div>
-          <div class="field"><label for="vehicleSelect">Vehicle / Equipment No. *</label><select id="vehicleSelect" onchange="onVehicleSelectChange()" required></select></div>
-        </div>
-        <div id="customVehicleWrap" class="field hidden" style="margin-top:14px;">
-          <label for="vehicleNoCustom">Enter Vehicle / Equipment No. *</label>
-          <input id="vehicleNoCustom" type="text" placeholder="e.g., AP16XY9876" />
-        </div>
-        <div class="grid-3" style="margin-top:14px;">
-          <div class="field"><label for="siteLocation">Site / Location *</label><input id="siteLocation" type="text" placeholder="e.g., Hyderabad Site" required /></div>
-          <div class="field">
-            <label for="shiftType">Shift *</label>
-            <select id="shiftType" onchange="applyShiftDefaults()" required>
-              <option value="Morning">Morning Shift (8 AM - 6 PM)</option>
-              <option value="Night">Night Shift (8 PM - 3 AM)</option>
-              <option value="Custom">Custom Time</option>
-            </select>
+    <!-- 2x4 HOME DASHBOARD -->
+    <section id="view-dashboard" class="grid-2x4">
+      <button class="tile" onclick="openModule('driver')">
+        <div class="tile-icon">🚛</div>
+        <div class="tile-title">Driver</div>
+        <div class="tile-sub">Trips, Shift &amp; Diesel</div>
+      </button>
+      <button class="tile" onclick="openModule('operator')">
+        <div class="tile-icon">🚜</div>
+        <div class="tile-title">Operator</div>
+        <div class="tile-sub">HMR, #1–#50 &amp; Idle</div>
+      </button>
+      <button class="tile" onclick="openModule('diesel')">
+        <div class="tile-icon">⛽</div>
+        <div class="tile-title">Diesel</div>
+        <div class="tile-sub">Fuel Issue &amp; Stock</div>
+      </button>
+      <button class="tile" onclick="openModule('maintenance')">
+        <div class="tile-icon">🛠️</div>
+        <div class="tile-title">Maintenance</div>
+        <div class="tile-sub">Breakdowns &amp; 500h</div>
+      </button>
+      <button class="tile" onclick="openModule('admin')">
+        <div class="tile-icon">🔐</div>
+        <div class="tile-title">Admin</div>
+        <div class="tile-sub">PIN 1234 &amp; Export</div>
+      </button>
+      <button class="tile" onclick="openModule('services')">
+        <div class="tile-icon">🧼</div>
+        <div class="tile-title">General Services</div>
+        <div class="tile-sub">Wash, Grease &amp; Check</div>
+      </button>
+      <button class="tile" onclick="openModule('spares')">
+        <div class="tile-icon">🔩</div>
+        <div class="tile-title">Spares Required</div>
+        <div class="tile-sub">Indent &amp; Approvals</div>
+      </button>
+      <button class="tile" onclick="openModule('advances')">
+        <div class="tile-icon">💰</div>
+        <div class="tile-title">Advance Payments</div>
+        <div class="tile-sub">Driver / Operator Cash</div>
+      </button>
+    </section>
+
+    <!-- DRIVER LOG -->
+    <section id="view-driver" class="card hidden">
+      <h3>🚛 Driver Daily Log</h3>
+      <form id="driverForm" onsubmit="saveDriverLog(event)">
+        <div class="row">
+          <div>
+            <label>Driver Name *</label>
+            <input id="drvName" required placeholder="e.g. Suresh" />
           </div>
-          <div class="field"><label for="fuelLiters">Fuel Issued (Liters)</label><input id="fuelLiters" type="number" step="0.1" min="0" /></div>
-        </div>
-        <div class="grid-3" style="margin-top:14px;">
-          <div class="field"><label for="startTime">Start Time *</label><input id="startTime" type="time" value="08:00" oninput="calcAutoHours()" required /></div>
-          <div class="field"><label for="endTime">End Time *</label><input id="endTime" type="time" value="18:00" oninput="calcAutoHours()" required /></div>
-          <div class="field"><label for="breakdownHours">Breakdown / Repair (Hrs)</label><input id="breakdownHours" type="number" step="0.5" min="0" value="0" oninput="calcAutoHours()" placeholder="e.g., 1.5" /></div>
-        </div>
-        <div class="grid-3" style="margin-top:14px;">
-          <div class="field"><label for="runningHours">Net Running Hours (Auto)</label><input id="runningHours" type="number" step="0.1" readonly value="10.0" /></div>
-          <div class="field"><label for="odoStart">Odometer Start</label><input id="odoStart" type="number" step="0.1" min="0" oninput="updateOdoTotal()" /></div>
-          <div class="field"><label for="odoEnd">Odometer End</label><input id="odoEnd" type="number" step="0.1" min="0" oninput="updateOdoTotal()" /></div>
-        </div>
-        <div class="grid-3" style="margin-top:14px;">
-          <div class="field"><label for="odoTotal">Total KM</label><input id="odoTotal" type="text" readonly value="0.0" /></div>
-          <div class="field">
-            <label for="loadStatus">Load Status</label>
-            <select id="loadStatus">
-              <option value="Normal Load">Normal Load</option>
-              <option value="Overload">Overload</option>
-              <option value="Underload">Underload</option>
-              <option value="Empty / Return">Empty / Return</option>
-              <option value="Idle / Standby">Idle / Standby</option>
-            </select>
+          <div>
+            <label>Vehicle Number *</label>
+            <input id="drvVehicleNo" list="fleetVehiclesList" required placeholder="TS09UA1234" />
+            <datalist id="fleetVehiclesList"></datalist>
           </div>
-          <div class="field"><label for="remarks">Remarks / Breakdown Notes</label><input id="remarks" type="text" placeholder="Optional notes..." /></div>
         </div>
-        <div class="actions-row"><button class="btn" type="submit">Submit Daily Report</button></div>
-        <div id="driverBanner" class="banner"></div>
+
+        <div class="cascade-box">
+          <label>1. Vehicle Category *</label>
+          <select id="drvCat" onchange="onDriverCatChange()"></select>
+
+          <label>2. Company / Make *</label>
+          <select id="drvMake" onchange="onDriverMakeChange()"></select>
+          <input id="drvMakeCustom" class="hidden" placeholder="Custom Company / Make" />
+
+          <label>3. Model / Series *</label>
+          <select id="drvSeries" onchange="onDriverSeriesChange()"></select>
+          <input id="drvSeriesCustom" class="hidden" placeholder="Custom Model / Series" />
+
+          <label>4. Variant / Body &amp; Axle *</label>
+          <select id="drvVariant" onchange="onDriverVariantChange()"></select>
+          <input id="drvVariantCustom" class="hidden" placeholder="Custom Variant / Body &amp; Axle" />
+        </div>
+
+        <label>Run Type *</label>
+        <select id="drvRunType" onchange="onRunTypeChange()">
+          <option value="Regular Trips">Regular Trips</option>
+          <option value="Long Run / Shifting">Long Run / Shifting (0 Trips Allowed)</option>
+        </select>
+
+        <div class="row">
+          <div>
+            <label>Opening KM *</label>
+            <input id="drvOpenKm" type="number" step="0.1" required oninput="calcDriverKm()" />
+          </div>
+          <div>
+            <label>Closing KM *</label>
+            <input id="drvCloseKm" type="number" step="0.1" required oninput="calcDriverKm()" />
+          </div>
+        </div>
+
+        <div class="row">
+          <div>
+            <label>Trips Count *</label>
+            <input id="drvTrips" type="number" min="0" value="1" required />
+          </div>
+          <div>
+            <label>Diesel Taken (L)</label>
+            <input id="drvDiesel" type="number" step="0.1" min="0" placeholder="e.g. 40" />
+          </div>
+        </div>
+
+        <div class="row">
+          <div>
+            <label>Total KM</label>
+            <input id="drvTotalKm" readonly value="0" />
+          </div>
+          <div>
+            <label>Site / Route *</label>
+            <input id="drvSite" required placeholder="NH-65 / Site A → Site B" />
+          </div>
+        </div>
+
+        <label>Load / Shifting Notes</label>
+        <input id="drvLoad" placeholder="Metal / Sand / RMC or Shifting details" />
+
+        <div style="margin-top:12px;">
+          <button type="submit" class="btn btn-primary">Save Driver Log</button>
+        </div>
       </form>
-    </div>
-  </main>
-</body>
-</html>
+      <div id="driverLogsList"></div>
+    </section>
+
+    <!-- OPERATOR LOG -->
+    <section id="view-operator" class="card hidden">
+      <h3>🚜 Operator Running Log</h3>
+      <form id="operatorForm" onsubmit="saveOperatorLog(event)">
+        <div class="row">
+          <div>
+            <label>Operator Name *</label>
+            <input id="opName" required placeholder="e.g. Ramesh" />
+          </div>
+          <div>
+            <label>Machine No. *</label>
+            <select id="opMachineNo"></select>
+          </div>
+        </div>
+
+        <div class="cascade-box">
+          <label>Machinery Category *</label>
+          <select id="opCat" onchange="onOperatorCatChange()"></select>
+
+          <label>Company / Make *</label>
+          <select id="opMake" onchange="onOperatorMakeChange()"></select>
+          <input id="opMakeCustom" class="hidden" placeholder="Custom Machinery Make" />
+
+          <label>Model / Range *</label>
+          <select id="opModel" onchange="onOperatorModelChange()"></select>
+          <input id="opModelCustom" class="hidden" placeholder="Custom Model / Range" />
+        </div>
+
+        <div class="row">
+          <div>
+            <label>Opening HMR *</label>
+            <input id="opOpenHmr" type="number" step="0.1" required oninput="calcOperatorHmr()" />
+          </div>
+          <div>
+            <label>Closing HMR *</label>
+            <input id="opCloseHmr" type="number" step="0.1" required oninput="calcOperatorHmr()" />
+          </div>
+        </div>
+
+        <div class="row">
+          <div>
+            <label>Total Hrs</label>
+            <input id="opTotalHmr" readonly value="0.0" />
+          </div>
+          <div>
+            <label>Diesel Taken (L)</label>
+            <input id="opDiesel" type="number" step="0.1" min="0" placeholder="e.g. 80" />
+          </div>
+        </div>
+
+        <label>Working Site *</label>
+        <input id="opSite" required placeholder="Quarry Block B / Pier 4" />
+
+        <div style="margin-top:12px;">
+          <button type="submit" class="btn btn-primary">Save Operator Log</button>
+        </div>
+      </form>
+      <div id="operatorLogsList"></div>
+    </section>
+
+    <!-- GENERIC MODULE (DIESEL / MAINTENANCE / SERVICES / SPARES / ADVANCES) -->
+    <section id="view-generic" class="card hidden">
+      <h3 id="genTitle">Module</h3>
+      <form id="genericForm" onsubmit="saveGenericLog(event)">
+        <div class="row">
+          <div>
+            <label>Vehicle / Machine No. *</label>
+            <input id="genAsset" required placeholder="TS09UA1234 / #3" />
+          </div>
+          <div>
+            <label>Amount / Qty</label>
+            <input id="genAmount" type="number" step="0.1" placeholder="e.g. 100 or 5000" />
+          </div>
+        </div>
+        <label>Details / Notes *</label>
+        <textarea id="genNotes" rows="3" required placeholder="Enter remarks..."></textarea>
+        <div style="margin-top:12px;">
+          <button type="submit" class="btn btn-primary">Save Entry</button>
+        </div>
+      </form>
+      <div id="genericLogsList"></div>
+    </section>
+
+    <!-- ADMIN PORTAL -->
+    <section id="view-admin" class="card hidden">
+      <h3>🔐 Admin Portal</h3>
+      <div id="adminLockBox">
+        <label>Enter Admin PIN (Default: 1234)</label>
+        <input id="adminPinInput" type="password" maxlength="8" placeholder="1234" />
+        <div style="margin-top:10px;">
+          <button class="btn btn-primary" onclick="unlockAdmin()">Unlock Admin</button>
+        </div>
+      </div>
+      <div id="adminPanel" class="hidden">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+          <button class="btn btn-green" onclick="exportCsv()">Export CSV</button>
+          <button class="btn btn-dark" onclick="lockAdmin()">Lock</button>
+        </div>
+        <div id="adminSummary"></div>
+      </div>
+    </section>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script>
+    const MEMORY_STORE = {};
+    const STORAGE_KEY = 'company_fleet_v2_state';
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (_) {}
+      try {
+        if (MEMORY_STORE[STORAGE_KEY]) return JSON.parse(MEMORY_STORE[STORAGE_KEY]);
+      } catch (_) {}
+      return {
+        pin: '1234',
+        driverLogs: [],
+        operatorLogs: [],
+        genericLogs: { diesel: [], maintenance: [], services: [], spares: [], advances: [] }
+      };
+    }
+
+    function saveState() {
+      const raw = JSON.stringify(STATE);
+      try { localStorage.setItem(STORAGE_KEY, raw); } catch (_) {}
+      MEMORY_STORE[STORAGE_KEY] = raw;
+    }
+
+    let STATE = loadState();
+    let activeGenericType = 'diesel';
+    let adminUnlocked = false;
+
+    const DRIVER_CATALOG = {
+      'Tipper / Truck': {
+        'Tata': {
+          'Signa': [
+            'Signa 2823 — 10 Tyre Box Body',
+            'Signa 2823 — 10 Tyre Rock Body',
+            'Signa 3523 — 12 Tyre Box Body',
+            'Signa 3523 — 12 Tyre Rock Body'
+          ],
+          'Prima': [
+            'Prima 2528.K — Rock Body',
+            'Prima 3130.K — Box Body',
+            'Prima 4028 — 12 Tyre Tipper'
+          ],
+          'Transit Mixer': [
+            'Transit Mixer 6m³',
+            'Transit Mixer 7m³',
+            'Transit Mixer 8m³',
+            'Transit Mixer 9m³'
+          ]
+        },
+        'Ashok Leyland': {
+          'Avtr / Tipper': ['2820 10-Tyre Box', '2825 10-Tyre Rock', '3525 12-Tyre Rock'],
+          'Transit Mixer': ['2825 7m³ Mixer', '3525 8m³ Mixer']
+        },
+        'BharatBenz': {
+          'HX / Tipper': ['2823C Rock Body', '3523R 12-Tyre', '4228R 14-Tyre'],
+          'Transit Mixer': ['2823C 7m³ Mixer']
+        },
+        'Eicher': {
+          'Pro 6000': ['6028T Tipper', '6035T 12-Tyre', '6028TM Mixer']
+        },
+        'Volvo': { 'FMX': ['FMX 440 8x4 Rock Tipper'] },
+        'Sany': { 'Tipper': ['SKT90 Wide Body Mining Truck'] }
+      },
+      'Pickup / Camper': {
+        'Mahindra': {
+          'Bolero Camper': ['Gold VX 2WD', 'Gold LX 4WD', 'Non-AC'],
+          'Bolero Pik-Up': ['1.3t Flat Bed', '1.7t CBC', 'ExtraLong']
+        },
+        'Tata': {
+          'Yodha': ['1200', '1700', 'Crew Cabin'],
+          'Xenon': ['Single Cab', 'Dual Cab']
+        },
+        'Isuzu': { 'D-Max': ['Regular Cab', 'S-Cab'] }
+      },
+      'Tractor': {
+        'Mahindra Tractors': {
+          'Bhoomiputra / XP': ['275 DI', '575 DI XP Plus'],
+          'Arjun Novo': ['605 DI-i', '605 DI-PS']
+        },
+        'Swaraj': { 'FE Series': ['735 FE', '744 FE', '855 FE'] },
+        'Sonalika': { 'Tiger / Sikander': ['DI 745 III', 'DI 60'] },
+        'John Deere': { 'D Series': ['5050D', '5310'] },
+        'New Holland': { 'Excel / Simba': ['3630 TX', '3230'] }
+      },
+      'Car / SUV': {
+        'Mahindra': { 'Bolero / SUV': ['Bolero Neo', 'Scorpio N', 'Thar'] },
+        'Toyota': { 'Utility / SUV': ['Innova Crysta', 'Fortuner'] },
+        'Tata': { 'SUV / Sedan': ['Nexon', 'Harrier', 'Safari'] },
+        'Maruti Suzuki': { 'Hatch / SUV': ['Dzire', 'Grand Vitara'] }
+      }
+    };
+
+    const OPERATOR_CATALOG = {
+      'Excavator': {
+        'Tata Hitachi': ['EX 200', 'ZAXIS 220', 'EX 370'],
+        'Sany': ['SY135C', 'SY210C', 'SY375H'],
+        'Hyundai': ['R140LVS', 'R210LC-9', 'R360LVS'],
+        'Caterpillar': ['320D2', '323', '336'],
+        'LiuGong': ['922E', '936E'],
+        'JCB': ['JS140', 'NX215', 'JS305']
+      },
+      'Grader': {
+        'Caterpillar': ['120K', '140M'],
+        'Volvo': ['G930', 'G946'],
+        'LiuGong': ['4180D'],
+        'JCB': ['Motor Grader 165']
+      },
+      'Loader': {
+        'Volvo': ['L60H', 'L120H'],
+        'Hyundai': ['HL757-9S', 'HL760-9A'],
+        'Tata': ['TL340H'],
+        'JCB': ['437ZX', '455ZX']
+      },
+      'Hydra Crane': {
+        'ACE': ['FX150', '14XW', 'NXT 15T'],
+        'Escorts': ['F15', 'TRX']
+      },
+      'Soil Compactor / Roller': {
+        'HAMM': ['HC 119', 'HC 139iD'],
+        'JCB': ['116D Vibromax'],
+        'Bomag': ['BW 211 D-40']
+      },
+      'Backhoe Loader': {
+        'JCB': ['3DX', '3DX Plus', '4DX'],
+        'Mahindra': ['EarthMaster VX']
+      },
+      'DG Generator': {
+        'Kirloskar': ['125 kVA', '250 kVA', '500 kVA'],
+        'Ashok Leyland': ['125 kVA', '250 kVA'],
+        'Cummins': ['250 kVA', '500 kVA']
+      }
+    };
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => el.classList.add('hidden'), 2400);
+    }
+
+    function goHome() {
+      document.querySelectorAll('section[id^="view-"]').forEach(s => s.classList.add('hidden'));
+      document.getElementById('view-dashboard').classList.remove('hidden');
+      document.getElementById('backBtn').classList.add('hidden');
+      document.getElementById('headerTitle').textContent = 'Company Fleet';
+      document.getElementById('headerSub').textContent = 'Driver & Admin App';
+    }
+
+    const GEN_META = {
+      diesel: { title: '⛽ Diesel Issue', sub: 'Fuel & Stock' },
+      maintenance: { title: '🛠️ Maintenance', sub: 'Breakdowns & 500h' },
+      services: { title: '🧼 General Services', sub: 'Wash & Grease' },
+      spares: { title: '🔩 Spares Required', sub: 'Indent & Approvals' },
+      advances: { title: '💰 Advance Payments', sub: 'Cash Advances' }
+    };
+
+    function openModule(mod) {
+      document.querySelectorAll('section[id^="view-"]').forEach(s => s.classList.add('hidden'));
+      document.getElementById('backBtn').classList.remove('hidden');
+
+      if (mod === 'driver') {
+        document.getElementById('view-driver').classList.remove('hidden');
+        document.getElementById('headerTitle').textContent = 'Driver Log';
+        document.getElementById('headerSub').textContent = 'Trips, Shift & Diesel';
+        renderDriverLogs();
+      } else if (mod === 'operator') {
+        document.getElementById('view-operator').classList.remove('hidden');
+        document.getElementById('headerTitle').textContent = 'Operator Log';
+        document.getElementById('headerSub').textContent = 'HMR & #1–#50';
+        renderOperatorLogs();
+      } else if (mod === 'admin') {
+        document.getElementById('view-admin').classList.remove('hidden');
+        document.getElementById('headerTitle').textContent = 'Admin Portal';
+        document.getElementById('headerSub').textContent = 'PIN Protected';
+        renderAdminSummary();
+      } else {
+        activeGenericType = mod;
+        const meta = GEN_META[mod] || { title: mod, sub: 'Log' };
+        document.getElementById('view-generic').classList.remove('hidden');
+        document.getElementById('genTitle').textContent = meta.title;
+        document.getElementById('headerTitle').textContent = meta.title;
+        document.getElementById('headerSub').textContent = meta.sub;
+        renderGenericLogs();
+      }
+    }
+
+    function fillSelect(selectEl, options, includeCustom = true) {
+      selectEl.innerHTML = '';
+      options.forEach(opt => {
+        const o = document.createElement('option');
+        o.value = opt;
+      
