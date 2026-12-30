@@ -397,7 +397,18 @@
       try { localStorage.setItem(STORAGE_KEY, raw); } catch (_) {}
       MEMORY_STORE[STORAGE_KEY] = raw;
     }
+const SHEET_WEBAPP_URL = 'MEE_WEB_APP_URL_IKKADA_PASTE_CHEYANDI';
 
+function syncRowToSheet(sheetName, rowArray) {
+  if (!SHEET_WEBAPP_URL || SHEET_WEBAPP_URL.includes('MEE_WEB_APP_URL')) return;
+  if (!navigator.onLine) return;
+  fetch(SHEET_WEBAPP_URL, {
+    method: 'POST',
+    mode: 'no-cors',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify({ sheet: sheetName, row: rowArray })
+  }).catch(() => {});
+}
     const DRIVER_CATALOG = {
       'Tipper / Truck': {
         'Tata': {
