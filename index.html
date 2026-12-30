@@ -117,14 +117,6 @@
     }
   </style>
 </head>
-  <script>
-  if ('serviceWorker' in navigator) {
-    window.addEventListener('load', () => {
-      navigator.serviceWorker.register('./sw.js').catch(() => {});
-    });
-  }
-  </script>
-  
 <body>
   <div class="shell">
     <div class="topbar">
@@ -360,6 +352,7 @@
           <button id="exportCsvBtn" type="button" class="btn btn-green">Export CSV</button>
           <button id="lockAdminBtn" type="button" class="btn btn-dark">Lock</button>
         </div>
+        <div id="syncStatusText" style="font-size:12px;color:#475569;margin-bottom:8px;">Mode: Local + Google Sheet Sync</div>
         <div id="adminSummary"></div>
       </div>
     </section>
@@ -372,6 +365,20 @@
     const MEMORY_STORE = {};
     const STORAGE_KEY = 'company_fleet_v2_state';
 
+    // Paste your deployed Google Apps Script Web App URL here:
+    const SHEET_WEBAPP_URL = 'MEE_WEB_APP_URL_IKKADA_PASTE_CHEYANDI';
+
+    function syncRowToSheet(sheetName, rowArray) {
+      if (!SHEET_WEBAPP_URL || SHEET_WEBAPP_URL.includes('MEE_WEB_APP_URL')) return;
+      if (!navigator.onLine) return;
+      fetch(SHEET_WEBAPP_URL, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ sheet: sheetName, row: rowArray })
+      }).catch(() => {});
+    }
+
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
@@ -382,6 +389,7 @@
       } catch (_) {}
       return {
         pin: '1234',
+        updatedAt: 0,
         driverLogs: [],
         operatorLogs: [],
         genericLogs: { diesel: [], maintenance: [], services: [], spares: [], advances: [] }
@@ -393,42 +401,18 @@
     let adminUnlocked = false;
 
     function saveState() {
+      STATE.updatedAt = Date.now();
       const raw = JSON.stringify(STATE);
       try { localStorage.setItem(STORAGE_KEY, raw); } catch (_) {}
       MEMORY_STORE[STORAGE_KEY] = raw;
     }
-const SHEET_WEBAPP_URL = 'MEE_WEB_APP_URL_IKKADA_PASTE_CHEYANDI';
 
-function syncRowToSheet(sheetName, rowArray) {
-  if (!SHEET_WEBAPP_URL || SHEET_WEBAPP_URL.includes('MEE_WEB_APP_URL')) return;
-  if (!navigator.onLine) return;
-  fetch(SHEET_WEBAPP_URL, {
-    method: 'POST',
-    mode: 'no-cors',
-    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-    body: JSON.stringify({ sheet: sheetName, row: rowArray })
-  }).catch(() => {});
-}
     const DRIVER_CATALOG = {
       'Tipper / Truck': {
         'Tata': {
-          'Signa': [
-            'Signa 2823 — 10 Tyre Box Body',
-            'Signa 2823 — 10 Tyre Rock Body',
-            'Signa 3523 — 12 Tyre Box Body',
-            'Signa 3523 — 12 Tyre Rock Body'
-          ],
-          'Prima': [
-            'Prima 2528.K — Rock Body',
-            'Prima 3130.K — Box Body',
-            'Prima 4028 — 12 Tyre Tipper'
-          ],
-          'Transit Mixer': [
-            'Transit Mixer 6m³',
-            'Transit Mixer 7m³',
-            'Transit Mixer 8m³',
-            'Transit Mixer 9m³'
-          ]
+          'Signa': ['Signa 2823 — 10 Tyre Box Body', 'Signa 2823 — 10 Tyre Rock Body', 'Signa 3523 — 12 Tyre Box Body', 'Signa 3523 — 12 Tyre Rock Body'],
+          'Prima': ['Prima 2528.K — Rock Body', 'Prima 3130.K — Box Body', 'Prima 4028 — 12 Tyre Tipper'],
+          'Transit Mixer': ['Transit Mixer 6m³', 'Transit Mixer 7m³', 'Transit Mixer 8m³', 'Transit Mixer 9m³']
         },
         'Ashok Leyland': {
           'Avtr / Tipper': ['2820 10-Tyre Box', '2825 10-Tyre Rock', '3525 12-Tyre Rock'],
@@ -702,6 +686,10 @@ function syncRowToSheet(sheetName, rowArray) {
     function renderAdminSummary() {
       if (!adminUnlocked) return;
       const g = STATE.genericLogs;
+      const modeText = (!SHEET_WEBAPP_URL || SHEET_WEBAPP_URL.includes('MEE_WEB_APP_URL'))
+        ? 'Local Only (Add Web App URL)'
+        : 'Local + Google Sheet Sync Active';
+      document.getElementById('syncStatusText').textContent = 'Mode: ' + modeText;
       document.getElementById('adminSummary').innerHTML = `
         <div class="log-item">Driver Logs: <strong>${STATE.driverLogs.length}</strong></div>
         <div class="log-item">Operator Logs: <strong>${STATE.operatorLogs.length}</strong></div>
@@ -787,10 +775,16 @@ function syncRowToSheet(sheetName, rowArray) {
           load: document.getElementById('drvLoad').value.trim() || '—'
         });
         saveState();
+        const dLog = STATE.driverLogs[0];
+        syncRowToSheet('Driver_Logs', [
+          dLog.date, dLog.driver, dLog.vehicleNo, dLog.category,
+          dLog.make, dLog.series, dLog.variant, dLog.runType,
+          dLog.totalKm, dLog.trips, dLog.diesel, dLog.site, dLog.load
+        ]);
         e.target.reset();
         initDriverCatalog();
         renderDriverLogs();
-        showToast('Driver log saved');
+        showToast('Driver log saved & synced');
       });
 
       document.getElementById('opCat').addEventListener('change', onOperatorCatChange);
@@ -825,10 +819,15 @@ function syncRowToSheet(sheetName, rowArray) {
           site: document.getElementById('opSite').value.trim()
         });
         saveState();
+        const oLog = STATE.operatorLogs[0];
+        syncRowToSheet('Operator_Logs', [
+          oLog.date, oLog.operator, oLog.machineNo, oLog.category,
+          oLog.make, oLog.model, oLog.totalHrs, oLog.diesel, oLog.site
+        ]);
         e.target.reset();
         initOperatorCatalog();
         renderOperatorLogs();
-        showToast('Operator log saved');
+        showToast('Operator log saved & synced');
       });
 
       document.getElementById('genericForm').addEventListener('submit', function (e) {
@@ -841,9 +840,13 @@ function syncRowToSheet(sheetName, rowArray) {
           notes: document.getElementById('genNotes').value.trim()
         });
         saveState();
+        const gLog = arr[0];
+        syncRowToSheet('Other_Logs', [
+          gLog.date, activeGenericType, gLog.asset, gLog.amount, gLog.notes
+        ]);
         e.target.reset();
         renderGenericLogs();
-        showToast('Saved');
+        showToast('Saved & synced');
       });
 
       document.getElementById('unlockAdminBtn').addEventListener('click', function () {
