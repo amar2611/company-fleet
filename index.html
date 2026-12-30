@@ -352,7 +352,7 @@
           <button id="exportCsvBtn" type="button" class="btn btn-green">Export CSV</button>
           <button id="lockAdminBtn" type="button" class="btn btn-dark">Lock</button>
         </div>
-        <div id="syncStatusText" style="font-size:12px;color:#475569;margin-bottom:8px;">Mode: Local + Google Sheet Sync</div>
+        <div id="syncStatusText" style="font-size:12px;color:#475569;margin-bottom:8px;">Mode: Local + Google Sheet Sync Active</div>
         <div id="adminSummary"></div>
       </div>
     </section>
@@ -365,8 +365,7 @@
     const MEMORY_STORE = {};
     const STORAGE_KEY = 'company_fleet_v2_state';
 
-    // Paste your deployed Google Apps Script Web App URL here:
-    const SHEET_WEBAPP_URL = 'MEE_WEB_APP_URL_IKKADA_PASTE_CHEYANDI';
+    const SHEET_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbw-7iBuSZHctVwa3Cdm9M7D-hie5g-9dUSqk8_y4THSymvI6LrU4FonZ8LQ4CkGAP8/exec';
 
     function syncRowToSheet(sheetName, rowArray) {
       if (!SHEET_WEBAPP_URL || SHEET_WEBAPP_URL.includes('MEE_WEB_APP_URL')) return;
