@@ -21,6 +21,12 @@
       font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
       background: var(--bg);
       color: var(--navy);
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    input, select, textarea {
+      user-select: text;
+      -webkit-user-select: text;
     }
     .shell { max-width: 540px; margin: 0 auto; min-height: 100vh; padding: 12px; }
     .topbar {
@@ -365,18 +371,40 @@
     const MEMORY_STORE = {};
     const STORAGE_KEY = 'company_fleet_v2_state';
 
-   const SHEET_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbxJMXsLrJMO1X3hkCqjU_Sis8zrvtDiKwSLUyyiP0LBhMjTspmlOeup_3NMLF9dL2ff/exec';
+    const SHEET_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbxJMXsLrJMO1X3hkCqjU_Sis8zrvtDiKwSLUyyiP0LBhMjTspmlOeup_3NMLF9dL2ff/exec';
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => el.classList.add('hidden'), 2600);
+    }
+
+    function isValidExecUrl(url) {
+      return typeof url === 'string' &&
+        url.includes('script.google.com/macros/s/') &&
+        url.endsWith('/exec');
+    }
+
     function syncRowToSheet(sheetName, rowArray) {
-      if (!SHEET_WEBAPP_URL || SHEET_WEBAPP_URL.includes('MEE_WEB_APP_URL')) return;
-      if (!navigator.onLine) return;
+      if (!isValidExecUrl(SHEET_WEBAPP_URL)) {
+        showToast('Set valid /exec Web App URL first');
+        return;
+      }
+      if (!navigator.onLine) {
+        showToast('Offline — saved locally only');
+        return;
+      }
       fetch(SHEET_WEBAPP_URL, {
         method: 'POST',
         mode: 'no-cors',
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
         body: JSON.stringify({ sheet: sheetName, row: rowArray })
       }).catch((err) => {
-  showToast('Sync failed: ' + (err && err.message ? err.message : 'error'));
-});
+        showToast('Sync failed: ' + (err && err.message ? err.message : 'network error'));
+      });
     }
 
     function loadState() {
@@ -497,21 +525,12 @@
     };
 
     const GEN_META = {
-      diesel: { title: '⛽ Diesel Issue', sub: 'Fuel & Stock' },
-      maintenance: { title: '🛠️ Maintenance', sub: 'Breakdowns & 500h' },
-      services: { title: '🧼 General Services', sub: 'Wash & Grease' },
-      spares: { title: '🔩 Spares Required', sub: 'Indent & Approvals' },
-      advances: { title: '💰 Advance Payments', sub: 'Cash Advances' }
+      diesel: { title: '⛽ Diesel Issue', sub: 'Fuel & Stock', sheet: 'Diesel_Logs' },
+      maintenance: { title: '🛠️ Maintenance', sub: 'Breakdowns & 500h', sheet: 'Maintenance_Logs' },
+      services: { title: '🧼 General Services', sub: 'Wash & Grease', sheet: 'Services_Logs' },
+      spares: { title: '🔩 Spares Required', sub: 'Indent & Approvals', sheet: 'Spares_Logs' },
+      advances: { title: '💰 Advance Payments', sub: 'Cash Advances', sheet: 'Advances_Logs' }
     };
-
-    function showToast(msg) {
-      const el = document.getElementById('toast');
-      if (!el) return;
-      el.textContent = msg;
-      el.classList.remove('hidden');
-      clearTimeout(window.__toastTimer);
-      window.__toastTimer = setTimeout(() => el.classList.add('hidden'), 2400);
-    }
 
     function showSection(id) {
       document.querySelectorAll('section[id^="view-"]').forEach(s => s.classList.add('hidden'));
@@ -549,6 +568,7 @@
         showSection('view-admin');
         document.getElementById('headerTitle').textContent = 'Admin Portal';
         document.getElementById('headerSub').textContent = 'PIN Protected';
+        updateAdminLockUI();
         renderAdminSummary();
         return;
       }
@@ -683,12 +703,17 @@
       `).join('');
     }
 
+    function updateAdminLockUI() {
+      document.getElementById('adminLockBox').classList.toggle('hidden', adminUnlocked);
+      document.getElementById('adminPanel').classList.toggle('hidden', !adminUnlocked);
+    }
+
     function renderAdminSummary() {
       if (!adminUnlocked) return;
       const g = STATE.genericLogs;
-      const modeText = (!SHEET_WEBAPP_URL || SHEET_WEBAPP_URL.includes('MEE_WEB_APP_URL'))
-        ? 'Local Only (Add Web App URL)'
-        : 'Local + Google Sheet Sync Active';
+      const modeText = isValidExecUrl(SHEET_WEBAPP_URL)
+        ? 'Local + Google Sheet Sync Active'
+        : 'Local Only (Set valid /exec URL)';
       document.getElementById('syncStatusText').textContent = 'Mode: ' + modeText;
       document.getElementById('adminSummary').innerHTML = `
         <div class="log-item">Driver Logs: <strong>${STATE.driverLogs.length}</strong></div>
@@ -721,6 +746,15 @@
       if (homeBtn) { e.preventDefault(); goHome(); return; }
       const modBtn = e.target.closest('[data-open-module]');
       if (modBtn) { e.preventDefault(); openModule(modBtn.getAttribute('data-open-module')); }
+    });
+
+    // Basic deterrent (casual copy / view-source block)
+    document.addEventListener('contextmenu', e => e.preventDefault());
+    document.addEventListener('copy', e => e.preventDefault());
+    document.addEventListener('keydown', e => {
+      if ((e.ctrlKey || e.metaKey) && ['u', 's', 'c', 'a'].includes(e.key.toLowerCase())) {
+        e.preventDefault();
+      }
     });
 
     document.addEventListener('DOMContentLoaded', function () {
@@ -832,29 +866,28 @@
 
       document.getElementById('genericForm').addEventListener('submit', function (e) {
         e.preventDefault();
-        const arr = STATE.genericLogs[activeGenericType] || (STATE.genericLogs[activeGenericType] = []);
-        arr.unshift({
+        const entry = {
           date: new Date().toISOString().slice(0, 10),
           asset: document.getElementById('genAsset').value.trim(),
-          amount: document.getElementById('genAmount').value || 0,
+          amount: Number(document.getElementById('genAmount').value || 0),
           notes: document.getElementById('genNotes').value.trim()
-        });
+        };
+        if (!STATE.genericLogs[activeGenericType]) STATE.genericLogs[activeGenericType] = [];
+        STATE.genericLogs[activeGenericType].unshift(entry);
         saveState();
-        const gLog = arr[0];
-        syncRowToSheet('Other_Logs', [
-          gLog.date, activeGenericType, gLog.asset, gLog.amount, gLog.notes
-        ]);
+        const sheetName = (GEN_META[activeGenericType] && GEN_META[activeGenericType].sheet) || 'General_Logs';
+        syncRowToSheet(sheetName, [entry.date, entry.asset, entry.amount, entry.notes]);
         e.target.reset();
         renderGenericLogs();
-        showToast('Saved & synced');
+        showToast('Entry saved & synced');
       });
 
       document.getElementById('unlockAdminBtn').addEventListener('click', function () {
         const pin = document.getElementById('adminPinInput').value.trim();
         if (pin === (STATE.pin || '1234')) {
           adminUnlocked = true;
-          document.getElementById('adminLockBox').classList.add('hidden');
-          document.getElementById('adminPanel').classList.remove('hidden');
+          document.getElementById('adminPinInput').value = '';
+          updateAdminLockUI();
           renderAdminSummary();
           showToast('Admin unlocked');
         } else {
@@ -864,9 +897,8 @@
 
       document.getElementById('lockAdminBtn').addEventListener('click', function () {
         adminUnlocked = false;
-        document.getElementById('adminPinInput').value = '';
-        document.getElementById('adminPanel').classList.add('hidden');
-        document.getElementById('adminLockBox').classList.remove('hidden');
+        updateAdminLockUI();
+        showToast('Admin locked');
       });
 
       document.getElementById('exportCsvBtn').addEventListener('click', exportCsv);
