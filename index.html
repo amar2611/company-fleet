@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Company Fleet — Driver & Admin App</title>
+  <title>Company Fleet — Role Login & Admin App</title>
   <style>
     :root {
       --bg: #f3f5f9;
@@ -14,6 +14,7 @@
       --amber: #d97706;
       --amber-soft: #fef3c7;
       --green: #16a34a;
+      --red: #dc2626;
     }
     * { box-sizing: border-box; }
     body {
@@ -52,6 +53,7 @@
     .btn-amber { background: var(--amber); color: #fff; }
     .btn-primary { background: var(--navy); color: #fff; width: 100%; padding: 12px; font-size: 15px; }
     .btn-green { background: var(--green); color: #fff; }
+    .btn-red { background: var(--red); color: #fff; }
     .grid-2x4 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
     .tile {
       background: var(--card);
@@ -72,7 +74,7 @@
       padding: 14px;
       margin-bottom: 12px;
     }
-    h2, h3 { margin: 0 0 10px; }
+    h2, h3, h4 { margin: 0 0 10px; }
     .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     label { display: block; font-size: 12px; font-weight: 600; color: var(--slate); margin: 8px 0 4px; }
     input, select, textarea {
@@ -100,6 +102,23 @@
       background: #f8fafc;
       font-size: 13px;
     }
+    .perm-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 6px;
+    }
+    .perm-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 12px;
+      background: #fff;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 4px 8px;
+    }
+    .perm-chip input { width: auto; margin: 0; }
     .badge {
       display: inline-block;
       padding: 2px 8px;
@@ -120,58 +139,106 @@
       border-radius: 999px;
       font-size: 13px;
       z-index: 999;
+      text-align: center;
+      max-width: 90%;
+    }
+    .otp-hint {
+      margin-top: 8px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: #ecfdf5;
+      border: 1px solid #bbf7d0;
+      color: #166534;
+      font-size: 12px;
+      font-weight: 600;
     }
   </style>
 </head>
 <body>
   <div class="shell">
     <div class="topbar">
-      <button id="backBtn" type="button" class="btn btn-dark hidden" data-go-home="1">← Back to Dashboard</button>
+      <button id="backBtn" type="button" class="btn btn-dark hidden" data-go-home="1">← Home</button>
       <div>
         <div id="headerTitle" style="font-weight:700;font-size:15px;">Company Fleet</div>
-        <div id="headerSub" style="font-size:11px;color:#cbd5e1;">Driver &amp; Admin App</div>
+        <div id="headerSub" style="font-size:11px;color:#cbd5e1;">Role-Based Login</div>
       </div>
-      <button type="button" class="btn btn-amber" data-open-module="admin">Admin</button>
+      <button id="logoutBtn" type="button" class="btn btn-amber hidden">Logout</button>
     </div>
 
-    <!-- 2x4 HOME DASHBOARD -->
-    <section id="view-dashboard" class="grid-2x4">
-      <button type="button" class="tile" data-open-module="driver">
+    <!-- LOGIN SCREEN -->
+    <section id="view-login" class="card">
+      <h3>🔐 Select Role &amp; Login</h3>
+      <label>1. Choose Role *</label>
+      <select id="loginRole">
+        <option value="driver">🚛 Driver</option>
+        <option value="operator">🚜 Operator</option>
+        <option value="diesel">⛽ Diesel Supervisor</option>
+        <option value="maintenance">🛠️ Maintenance Engineer</option>
+        <option value="services">🧼 Service Engineer</option>
+        <option value="spares">🔩 Spares In-Charge</option>
+        <option value="advances">💰 Accounts / Advances</option>
+        <option value="supervisor">👷 Site Supervisor</option>
+        <option value="admin">🛡️ Admin (Full Access)</option>
+      </select>
+
+      <label>2. Full Name *</label>
+      <input id="loginName" placeholder="e.g. Suresh" />
+
+      <label>3. Mobile Number (10 digits) *</label>
+      <input id="loginMobile" type="tel" maxlength="10" placeholder="9876543210" />
+
+      <div style="margin-top:12px;">
+        <button id="sendOtpBtn" type="button" class="btn btn-primary">Send OTP</button>
+      </div>
+
+      <div id="otpBox" class="hidden" style="margin-top:12px;">
+        <div id="otpHint" class="otp-hint"></div>
+        <label>4. Enter OTP *</label>
+        <input id="loginOtpInput" type="number" maxlength="6" placeholder="Enter OTP" />
+        <div style="margin-top:10px;">
+          <button id="verifyOtpBtn" type="button" class="btn btn-green" style="width:100%;padding:12px;font-size:15px;">Verify &amp; Login</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ROLE-FILTERED HOME DASHBOARD -->
+    <section id="view-dashboard" class="grid-2x4 hidden">
+      <button type="button" class="tile" data-open-module="driver" data-mod-tile="driver">
         <div class="tile-icon">🚛</div>
         <div class="tile-title">Driver</div>
         <div class="tile-sub">Trips, Shift &amp; Diesel</div>
       </button>
-      <button type="button" class="tile" data-open-module="operator">
+      <button type="button" class="tile" data-open-module="operator" data-mod-tile="operator">
         <div class="tile-icon">🚜</div>
         <div class="tile-title">Operator</div>
         <div class="tile-sub">HMR, #1–#50 &amp; Idle</div>
       </button>
-      <button type="button" class="tile" data-open-module="diesel">
+      <button type="button" class="tile" data-open-module="diesel" data-mod-tile="diesel">
         <div class="tile-icon">⛽</div>
         <div class="tile-title">Diesel</div>
         <div class="tile-sub">Fuel Issue &amp; Stock</div>
       </button>
-      <button type="button" class="tile" data-open-module="maintenance">
+      <button type="button" class="tile" data-open-module="maintenance" data-mod-tile="maintenance">
         <div class="tile-icon">🛠️</div>
         <div class="tile-title">Maintenance</div>
         <div class="tile-sub">Breakdowns &amp; 500h</div>
       </button>
-      <button type="button" class="tile" data-open-module="admin">
-        <div class="tile-icon">🔐</div>
+      <button type="button" class="tile" data-open-module="admin" data-mod-tile="admin">
+        <div class="tile-icon">🛡️</div>
         <div class="tile-title">Admin</div>
-        <div class="tile-sub">PIN 1234 &amp; Export</div>
+        <div class="tile-sub">Access Control &amp; Export</div>
       </button>
-      <button type="button" class="tile" data-open-module="services">
+      <button type="button" class="tile" data-open-module="services" data-mod-tile="services">
         <div class="tile-icon">🧼</div>
         <div class="tile-title">General Services</div>
         <div class="tile-sub">Wash, Grease &amp; Check</div>
       </button>
-      <button type="button" class="tile" data-open-module="spares">
+      <button type="button" class="tile" data-open-module="spares" data-mod-tile="spares">
         <div class="tile-icon">🔩</div>
         <div class="tile-title">Spares Required</div>
         <div class="tile-sub">Indent &amp; Approvals</div>
       </button>
-      <button type="button" class="tile" data-open-module="advances">
+      <button type="button" class="tile" data-open-module="advances" data-mod-tile="advances">
         <div class="tile-icon">💰</div>
         <div class="tile-title">Advance Payments</div>
         <div class="tile-sub">Driver / Operator Cash</div>
@@ -189,70 +256,41 @@
           </div>
           <div>
             <label>Vehicle Number *</label>
-            <input id="drvVehicleNo" list="fleetVehiclesList" required placeholder="TS09UA1234" />
-            <datalist id="fleetVehiclesList"></datalist>
+            <input id="drvVehicleNo" required placeholder="TS09UA1234" />
           </div>
         </div>
-
         <div class="cascade-box">
           <label>1. Vehicle Category *</label>
           <select id="drvCat"></select>
-
           <label>2. Company / Make *</label>
           <select id="drvMake"></select>
           <input id="drvMakeCustom" class="hidden" placeholder="Custom Company / Make" />
-
           <label>3. Model / Series *</label>
           <select id="drvSeries"></select>
           <input id="drvSeriesCustom" class="hidden" placeholder="Custom Model / Series" />
-
           <label>4. Variant / Body &amp; Axle *</label>
           <select id="drvVariant"></select>
           <input id="drvVariantCustom" class="hidden" placeholder="Custom Variant / Body &amp; Axle" />
         </div>
-
         <label>Run Type *</label>
         <select id="drvRunType">
           <option value="Regular Trips">Regular Trips</option>
           <option value="Long Run / Shifting">Long Run / Shifting (0 Trips Allowed)</option>
         </select>
-
         <div class="row">
-          <div>
-            <label>Opening KM *</label>
-            <input id="drvOpenKm" type="number" step="0.1" required />
-          </div>
-          <div>
-            <label>Closing KM *</label>
-            <input id="drvCloseKm" type="number" step="0.1" required />
-          </div>
+          <div><label>Opening KM *</label><input id="drvOpenKm" type="number" step="0.1" required /></div>
+          <div><label>Closing KM *</label><input id="drvCloseKm" type="number" step="0.1" required /></div>
         </div>
-
         <div class="row">
-          <div>
-            <label>Trips Count *</label>
-            <input id="drvTrips" type="number" min="0" value="1" required />
-          </div>
-          <div>
-            <label>Diesel Taken (L)</label>
-            <input id="drvDiesel" type="number" step="0.1" min="0" placeholder="e.g. 40" />
-          </div>
+          <div><label>Trips Count *</label><input id="drvTrips" type="number" min="0" value="1" required /></div>
+          <div><label>Diesel Taken (L)</label><input id="drvDiesel" type="number" step="0.1" min="0" placeholder="e.g. 40" /></div>
         </div>
-
         <div class="row">
-          <div>
-            <label>Total KM</label>
-            <input id="drvTotalKm" readonly value="0" />
-          </div>
-          <div>
-            <label>Site / Route *</label>
-            <input id="drvSite" required placeholder="NH-65 / Site A → Site B" />
-          </div>
+          <div><label>Total KM</label><input id="drvTotalKm" readonly value="0" /></div>
+          <div><label>Site / Route *</label><input id="drvSite" required placeholder="NH-65 / Site A → Site B" /></div>
         </div>
-
         <label>Load / Shifting Notes</label>
         <input id="drvLoad" placeholder="Metal / Sand / RMC or Shifting details" />
-
         <div style="margin-top:12px;">
           <button type="submit" class="btn btn-primary">Save Driver Log</button>
         </div>
@@ -265,54 +303,29 @@
       <h3>🚜 Operator Running Log</h3>
       <form id="operatorForm">
         <div class="row">
-          <div>
-            <label>Operator Name *</label>
-            <input id="opName" required placeholder="e.g. Ramesh" />
-          </div>
-          <div>
-            <label>Machine No. *</label>
-            <select id="opMachineNo"></select>
-          </div>
+          <div><label>Operator Name *</label><input id="opName" required placeholder="e.g. Ramesh" /></div>
+          <div><label>Machine No. *</label><select id="opMachineNo"></select></div>
         </div>
-
         <div class="cascade-box">
           <label>Machinery Category *</label>
           <select id="opCat"></select>
-
           <label>Company / Make *</label>
           <select id="opMake"></select>
           <input id="opMakeCustom" class="hidden" placeholder="Custom Machinery Make" />
-
           <label>Model / Range *</label>
           <select id="opModel"></select>
           <input id="opModelCustom" class="hidden" placeholder="Custom Model / Range" />
         </div>
-
         <div class="row">
-          <div>
-            <label>Opening HMR *</label>
-            <input id="opOpenHmr" type="number" step="0.1" required />
-          </div>
-          <div>
-            <label>Closing HMR *</label>
-            <input id="opCloseHmr" type="number" step="0.1" required />
-          </div>
+          <div><label>Opening HMR *</label><input id="opOpenHmr" type="number" step="0.1" required /></div>
+          <div><label>Closing HMR *</label><input id="opCloseHmr" type="number" step="0.1" required /></div>
         </div>
-
         <div class="row">
-          <div>
-            <label>Total Hrs</label>
-            <input id="opTotalHmr" readonly value="0.0" />
-          </div>
-          <div>
-            <label>Diesel Taken (L)</label>
-            <input id="opDiesel" type="number" step="0.1" min="0" placeholder="e.g. 80" />
-          </div>
+          <div><label>Total Hrs</label><input id="opTotalHmr" readonly value="0.0" /></div>
+          <div><label>Diesel Taken (L)</label><input id="opDiesel" type="number" step="0.1" min="0" placeholder="e.g. 80" /></div>
         </div>
-
         <label>Working Site *</label>
         <input id="opSite" required placeholder="Quarry Block B / Pier 4" />
-
         <div style="margin-top:12px;">
           <button type="submit" class="btn btn-primary">Save Operator Log</button>
         </div>
@@ -325,14 +338,8 @@
       <h3 id="genTitle">Module</h3>
       <form id="genericForm">
         <div class="row">
-          <div>
-            <label>Vehicle / Machine No. *</label>
-            <input id="genAsset" required placeholder="TS09UA1234 / #3" />
-          </div>
-          <div>
-            <label>Amount / Qty</label>
-            <input id="genAmount" type="number" step="0.1" placeholder="e.g. 100 or 5000" />
-          </div>
+          <div><label>Vehicle / Machine No. *</label><input id="genAsset" required placeholder="TS09UA1234 / #3" /></div>
+          <div><label>Amount / Qty</label><input id="genAmount" type="number" step="0.1" placeholder="e.g. 100 or 5000" /></div>
         </div>
         <label>Details / Notes *</label>
         <textarea id="genNotes" rows="3" required placeholder="Enter remarks..."></textarea>
@@ -345,22 +352,15 @@
 
     <!-- ADMIN PORTAL -->
     <section id="view-admin" class="card hidden">
-      <h3>🔐 Admin Portal</h3>
-      <div id="adminLockBox">
-        <label>Enter Admin PIN (Default: 1234)</label>
-        <input id="adminPinInput" type="password" maxlength="8" placeholder="1234" />
-        <div style="margin-top:10px;">
-          <button id="unlockAdminBtn" type="button" class="btn btn-primary">Unlock Admin</button>
-        </div>
+      <h3>🛡️ Admin Control Panel</h3>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+        <button id="exportCsvBtn" type="button" class="btn btn-green">Export CSV</button>
       </div>
-      <div id="adminPanel" class="hidden">
-        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
-          <button id="exportCsvBtn" type="button" class="btn btn-green">Export CSV</button>
-          <button id="lockAdminBtn" type="button" class="btn btn-dark">Lock</button>
-        </div>
-        <div id="syncStatusText" style="font-size:12px;color:#475569;margin-bottom:8px;">Mode: Local + Google Sheet Sync Active</div>
-        <div id="adminSummary"></div>
-      </div>
+      <div id="syncStatusText" style="font-size:12px;color:#475569;margin-bottom:8px;">Mode: Local + Google Sheet Sync Active</div>
+      <div id="adminSummary"></div>
+      <hr style="border:0;border-top:1px solid #e2e8f0;margin:14px 0;" />
+      <h4>Role Access Control (Enable / Restrict)</h4>
+      <div id="rolePermissionsBox"></div>
     </section>
   </div>
 
@@ -368,10 +368,33 @@
 
   <script>
   (function () {
-    const MEMORY_STORE = {};
-    const STORAGE_KEY = 'company_fleet_v2_state';
-
+    const STORAGE_KEY = 'company_fleet_v3_rbac_state';
     const SHEET_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbxJMXsLrJMO1X3hkCqjU_Sis8zrvtDiKwSLUyyiP0LBhMjTspmlOeup_3NMLF9dL2ff/exec';
+
+    const ALL_MODULES = ['driver', 'operator', 'diesel', 'maintenance', 'services', 'spares', 'advances', 'admin'];
+    const ROLE_LABELS = {
+      driver: 'Driver',
+      operator: 'Operator',
+      diesel: 'Diesel Supervisor',
+      maintenance: 'Maintenance Engineer',
+      services: 'Service Engineer',
+      spares: 'Spares In-Charge',
+      advances: 'Accounts / Advances',
+      supervisor: 'Site Supervisor',
+      admin: 'Admin'
+    };
+
+    const DEFAULT_PERMISSIONS = {
+      driver: ['driver'],
+      operator: ['operator'],
+      diesel: ['diesel'],
+      maintenance: ['maintenance'],
+      services: ['services'],
+      spares: ['spares'],
+      advances: ['advances'],
+      supervisor: ['driver', 'operator', 'diesel', 'maintenance', 'services', 'spares'],
+      admin: [...ALL_MODULES]
+    };
 
     function showToast(msg) {
       const el = document.getElementById('toast');
@@ -379,20 +402,11 @@
       el.textContent = msg;
       el.classList.remove('hidden');
       clearTimeout(window.__toastTimer);
-      window.__toastTimer = setTimeout(() => el.classList.add('hidden'), 2600);
-    }
-
-    function isValidExecUrl(url) {
-      return typeof url === 'string' &&
-        url.includes('script.google.com/macros/s/') &&
-        url.endsWith('/exec');
+      window.__toastTimer = setTimeout(() => el.classList.add('hidden'), 2800);
     }
 
     function syncRowToSheet(sheetName, rowArray) {
-      if (!isValidExecUrl(SHEET_WEBAPP_URL)) {
-        showToast('Set valid /exec Web App URL first');
-        return;
-      }
+      if (!SHEET_WEBAPP_URL || !SHEET_WEBAPP_URL.endsWith('/exec')) return;
       if (!navigator.onLine) {
         showToast('Offline — saved locally only');
         return;
@@ -410,14 +424,15 @@
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) return JSON.parse(raw);
-      } catch (_) {}
-      try {
-        if (MEMORY_STORE[STORAGE_KEY]) return JSON.parse(MEMORY_STORE[STORAGE_KEY]);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (!parsed.permissions) parsed.permissions = JSON.parse(JSON.stringify(DEFAULT_PERMISSIONS));
+          return parsed;
+        }
       } catch (_) {}
       return {
-        pin: '1234',
-        updatedAt: 0,
+        adminPin: '1234',
+        permissions: JSON.parse(JSON.stringify(DEFAULT_PERMISSIONS)),
         driverLogs: [],
         operatorLogs: [],
         genericLogs: { diesel: [], maintenance: [], services: [], spares: [], advances: [] }
@@ -425,14 +440,100 @@
     }
 
     let STATE = loadState();
+    let SESSION = null; // { role, name, mobile }
+    let generatedOtp = null;
     let activeGenericType = 'diesel';
-    let adminUnlocked = false;
 
     function saveState() {
-      STATE.updatedAt = Date.now();
-      const raw = JSON.stringify(STATE);
-      try { localStorage.setItem(STORAGE_KEY, raw); } catch (_) {}
-      MEMORY_STORE[STORAGE_KEY] = raw;
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(STATE)); } catch (_) {}
+    }
+
+    function getAllowedModules(role) {
+      if (role === 'admin') return [...ALL_MODULES];
+      return (STATE.permissions && STATE.permissions[role]) ? STATE.permissions[role] : (DEFAULT_PERMISSIONS[role] || []);
+    }
+
+    function canAccess(mod) {
+      if (!SESSION) return false;
+      return getAllowedModules(SESSION.role).includes(mod);
+    }
+
+    function showSection(id) {
+      document.querySelectorAll('section[id^="view-"]').forEach(s => s.classList.add('hidden'));
+      const target = document.getElementById(id);
+      if (target) target.classList.remove('hidden');
+    }
+
+    function goHome() {
+      if (!SESSION) {
+        showSection('view-login');
+        document.getElementById('backBtn').classList.add('hidden');
+        document.getElementById('logoutBtn').classList.add('hidden');
+        document.getElementById('headerTitle').textContent = 'Company Fleet';
+        document.getElementById('headerSub').textContent = 'Role-Based Login';
+        return;
+      }
+
+      const allowed = getAllowedModules(SESSION.role);
+      if (allowed.length === 1 && SESSION.role !== 'admin') {
+        openModule(allowed[0]);
+        return;
+      }
+
+      showSection('view-dashboard');
+      document.querySelectorAll('[data-mod-tile]').forEach(tile => {
+        const mod = tile.getAttribute('data-mod-tile');
+        tile.classList.toggle('hidden', !allowed.includes(mod));
+      });
+      document.getElementById('backBtn').classList.add('hidden');
+      document.getElementById('logoutBtn').classList.remove('hidden');
+      document.getElementById('headerTitle').textContent = ROLE_LABELS[SESSION.role] || 'Dashboard';
+      document.getElementById('headerSub').textContent = `${SESSION.name} • ${SESSION.mobile}`;
+    }
+
+    function openModule(mod) {
+      if (!SESSION) { showToast('Please login first'); goHome(); return; }
+      if (!canAccess(mod)) {
+        showToast('Access restricted by Admin');
+        return;
+      }
+
+      const allowed = getAllowedModules(SESSION.role);
+      document.getElementById('backBtn').classList.toggle('hidden', allowed.length <= 1 && SESSION.role !== 'admin');
+      document.getElementById('logoutBtn').classList.remove('hidden');
+
+      if (mod === 'driver') {
+        showSection('view-driver');
+        document.getElementById('drvName').value = SESSION.role === 'driver' ? SESSION.name : '';
+        document.getElementById('headerTitle').textContent = 'Driver Log';
+        document.getElementById('headerSub').textContent = `${SESSION.name} • ${SESSION.mobile}`;
+        renderDriverLogs();
+        return;
+      }
+      if (mod === 'operator') {
+        showSection('view-operator');
+        document.getElementById('opName').value = SESSION.role === 'operator' ? SESSION.name : '';
+        document.getElementById('headerTitle').textContent = 'Operator Log';
+        document.getElementById('headerSub').textContent = `${SESSION.name} • ${SESSION.mobile}`;
+        renderOperatorLogs();
+        return;
+      }
+      if (mod === 'admin') {
+        showSection('view-admin');
+        document.getElementById('headerTitle').textContent = 'Admin Panel';
+        document.getElementById('headerSub').textContent = `${SESSION.name} • Full Access`;
+        renderAdminSummary();
+        renderRolePermissions();
+        return;
+      }
+
+      activeGenericType = mod;
+      const meta = GEN_META[mod] || { title: mod, sub: 'Log' };
+      showSection('view-generic');
+      document.getElementById('genTitle').textContent = meta.title;
+      document.getElementById('headerTitle').textContent = meta.title;
+      document.getElementById('headerSub').textContent = `${SESSION.name} • ${meta.sub}`;
+      renderGenericLogs();
     }
 
     const DRIVER_CATALOG = {
@@ -442,45 +543,14 @@
           'Prima': ['Prima 2528.K — Rock Body', 'Prima 3130.K — Box Body', 'Prima 4028 — 12 Tyre Tipper'],
           'Transit Mixer': ['Transit Mixer 6m³', 'Transit Mixer 7m³', 'Transit Mixer 8m³', 'Transit Mixer 9m³']
         },
-        'Ashok Leyland': {
-          'Avtr / Tipper': ['2820 10-Tyre Box', '2825 10-Tyre Rock', '3525 12-Tyre Rock'],
-          'Transit Mixer': ['2825 7m³ Mixer', '3525 8m³ Mixer']
-        },
-        'BharatBenz': {
-          'HX / Tipper': ['2823C Rock Body', '3523R 12-Tyre', '4228R 14-Tyre'],
-          'Transit Mixer': ['2823C 7m³ Mixer']
-        },
-        'Eicher': { 'Pro 6000': ['6028T Tipper', '6035T 12-Tyre', '6028TM Mixer'] },
-        'Volvo': { 'FMX': ['FMX 440 8x4 Rock Tipper'] },
-        'Sany': { 'Tipper': ['SKT90 Wide Body Mining Truck'] }
+        'Ashok Leyland': { 'Avtr / Tipper': ['2820 10-Tyre Box', '2825 10-Tyre Rock', '3525 12-Tyre Rock'] },
+        'BharatBenz': { 'HX / Tipper': ['2823C Rock Body', '3523R 12-Tyre', '4228R 14-Tyre'] }
       },
       'Pickup / Camper': {
-        'Mahindra': {
-          'Bolero Camper': ['Gold VX 2WD', 'Gold LX 4WD', 'Non-AC'],
-          'Bolero Pik-Up': ['1.3t Flat Bed', '1.7t CBC', 'ExtraLong']
-        },
-        'Tata': {
-          'Yodha': ['1200', '1700', 'Crew Cabin'],
-          'Xenon': ['Single Cab', 'Dual Cab']
-        },
-        'Isuzu': { 'D-Max': ['Regular Cab', 'S-Cab'] }
+        'Mahindra': { 'Bolero Camper': ['Gold VX 2WD', 'Gold LX 4WD', 'Non-AC'] },
+        'Tata': { 'Yodha': ['1200', '1700', 'Crew Cabin'] }
       },
-      'Tractor': {
-        'Mahindra Tractors': {
-          'Bhoomiputra / XP': ['275 DI', '575 DI XP Plus'],
-          'Arjun Novo': ['605 DI-i', '605 DI-PS']
-        },
-        'Swaraj': { 'FE Series': ['735 FE', '744 FE', '855 FE'] },
-        'Sonalika': { 'Tiger / Sikander': ['DI 745 III', 'DI 60'] },
-        'John Deere': { 'D Series': ['5050D', '5310'] },
-        'New Holland': { 'Excel / Simba': ['3630 TX', '3230'] }
-      },
-      'Car / SUV': {
-        'Mahindra': { 'Bolero / SUV': ['Bolero Neo', 'Scorpio N', 'Thar'] },
-        'Toyota': { 'Utility / SUV': ['Innova Crysta', 'Fortuner'] },
-        'Tata': { 'SUV / Sedan': ['Nexon', 'Harrier', 'Safari'] },
-        'Maruti Suzuki': { 'Hatch / SUV': ['Dzire', 'Grand Vitara'] }
-      }
+      'Tractor': { 'Mahindra Tractors': { 'Bhoomiputra / XP': ['275 DI', '575 DI XP Plus'] } }
     };
 
     const OPERATOR_CATALOG = {
@@ -489,39 +559,12 @@
         'Sany': ['SY135C', 'SY210C', 'SY375H'],
         'Hyundai': ['R140LVS', 'R210LC-9', 'R360LVS'],
         'Caterpillar': ['320D2', '323', '336'],
-        'LiuGong': ['922E', '936E'],
         'JCB': ['JS140', 'NX215', 'JS305']
       },
-      'Grader': {
-        'Caterpillar': ['120K', '140M'],
-        'Volvo': ['G930', 'G946'],
-        'LiuGong': ['4180D'],
-        'JCB': ['Motor Grader 165']
-      },
-      'Loader': {
-        'Volvo': ['L60H', 'L120H'],
-        'Hyundai': ['HL757-9S', 'HL760-9A'],
-        'Tata': ['TL340H'],
-        'JCB': ['437ZX', '455ZX']
-      },
-      'Hydra Crane': {
-        'ACE': ['FX150', '14XW', 'NXT 15T'],
-        'Escorts': ['F15', 'TRX']
-      },
-      'Soil Compactor / Roller': {
-        'HAMM': ['HC 119', 'HC 139iD'],
-        'JCB': ['116D Vibromax'],
-        'Bomag': ['BW 211 D-40']
-      },
-      'Backhoe Loader': {
-        'JCB': ['3DX', '3DX Plus', '4DX'],
-        'Mahindra': ['EarthMaster VX']
-      },
-      'DG Generator': {
-        'Kirloskar': ['125 kVA', '250 kVA', '500 kVA'],
-        'Ashok Leyland': ['125 kVA', '250 kVA'],
-        'Cummins': ['250 kVA', '500 kVA']
-      }
+      'Hydra Crane': { 'ACE': ['FX150', '14XW', 'NXT 15T'] },
+      'Soil Compactor / Roller': { 'HAMM': ['HC 119', 'HC 139iD'], 'JCB': ['116D Vibromax'] },
+      'Backhoe Loader': { 'JCB': ['3DX', '3DX Plus', '4DX'] },
+      'DG Generator': { 'Kirloskar': ['125 kVA', '250 kVA', '500 kVA'] }
     };
 
     const GEN_META = {
@@ -531,56 +574,6 @@
       spares: { title: '🔩 Spares Required', sub: 'Indent & Approvals', sheet: 'Spares_Logs' },
       advances: { title: '💰 Advance Payments', sub: 'Cash Advances', sheet: 'Advances_Logs' }
     };
-
-    function showSection(id) {
-      document.querySelectorAll('section[id^="view-"]').forEach(s => s.classList.add('hidden'));
-      const target = document.getElementById(id);
-      if (target) target.classList.remove('hidden');
-    }
-
-    function goHome() {
-      showSection('view-dashboard');
-      const back = document.getElementById('backBtn');
-      if (back) back.classList.add('hidden');
-      document.getElementById('headerTitle').textContent = 'Company Fleet';
-      document.getElementById('headerSub').textContent = 'Driver & Admin App';
-    }
-
-    function openModule(mod) {
-      const back = document.getElementById('backBtn');
-      if (back) back.classList.remove('hidden');
-
-      if (mod === 'driver') {
-        showSection('view-driver');
-        document.getElementById('headerTitle').textContent = 'Driver Log';
-        document.getElementById('headerSub').textContent = 'Trips, Shift & Diesel';
-        renderDriverLogs();
-        return;
-      }
-      if (mod === 'operator') {
-        showSection('view-operator');
-        document.getElementById('headerTitle').textContent = 'Operator Log';
-        document.getElementById('headerSub').textContent = 'HMR & #1–#50';
-        renderOperatorLogs();
-        return;
-      }
-      if (mod === 'admin') {
-        showSection('view-admin');
-        document.getElementById('headerTitle').textContent = 'Admin Portal';
-        document.getElementById('headerSub').textContent = 'PIN Protected';
-        updateAdminLockUI();
-        renderAdminSummary();
-        return;
-      }
-
-      activeGenericType = mod;
-      const meta = GEN_META[mod] || { title: mod, sub: 'Log' };
-      showSection('view-generic');
-      document.getElementById('genTitle').textContent = meta.title;
-      document.getElementById('headerTitle').textContent = meta.title;
-      document.getElementById('headerSub').textContent = meta.sub;
-      renderGenericLogs();
-    }
 
     function fillSelect(selectEl, options, includeCustom) {
       if (!selectEl) return;
@@ -599,12 +592,15 @@
       }
     }
 
+    function initDriverCatalog() {
+      fillSelect(document.getElementById('drvCat'), Object.keys(DRIVER_CATALOG), false);
+      onDriverCatChange();
+    }
     function onDriverCatChange() {
       const cat = document.getElementById('drvCat').value;
       fillSelect(document.getElementById('drvMake'), Object.keys(DRIVER_CATALOG[cat] || {}), true);
       onDriverMakeChange();
     }
-
     function onDriverMakeChange() {
       const cat = document.getElementById('drvCat').value;
       const make = document.getElementById('drvMake').value;
@@ -613,7 +609,6 @@
       fillSelect(document.getElementById('drvSeries'), Object.keys(seriesMap), true);
       onDriverSeriesChange();
     }
-
     function onDriverSeriesChange() {
       const cat = document.getElementById('drvCat').value;
       const make = document.getElementById('drvMake').value;
@@ -621,37 +616,7 @@
       document.getElementById('drvSeriesCustom').classList.toggle('hidden', series !== 'Other (Custom)');
       const variants = (DRIVER_CATALOG[cat] && DRIVER_CATALOG[cat][make] && DRIVER_CATALOG[cat][make][series]) || [];
       fillSelect(document.getElementById('drvVariant'), variants, true);
-      onDriverVariantChange();
-    }
-
-    function onDriverVariantChange() {
-      const v = document.getElementById('drvVariant').value;
-      document.getElementById('drvVariantCustom').classList.toggle('hidden', v !== 'Other (Custom)');
-    }
-
-    function initDriverCatalog() {
-      fillSelect(document.getElementById('drvCat'), Object.keys(DRIVER_CATALOG), false);
-      onDriverCatChange();
-    }
-
-    function onOperatorCatChange() {
-      const cat = document.getElementById('opCat').value;
-      fillSelect(document.getElementById('opMake'), Object.keys(OPERATOR_CATALOG[cat] || {}), true);
-      onOperatorMakeChange();
-    }
-
-    function onOperatorMakeChange() {
-      const cat = document.getElementById('opCat').value;
-      const make = document.getElementById('opMake').value;
-      document.getElementById('opMakeCustom').classList.toggle('hidden', make !== 'Other (Custom)');
-      const models = (OPERATOR_CATALOG[cat] && OPERATOR_CATALOG[cat][make]) || [];
-      fillSelect(document.getElementById('opModel'), models, true);
-      onOperatorModelChange();
-    }
-
-    function onOperatorModelChange() {
-      const m = document.getElementById('opModel').value;
-      document.getElementById('opModelCustom').classList.toggle('hidden', m !== 'Other (Custom)');
+      document.getElementById('drvVariantCustom').classList.toggle('hidden', document.getElementById('drvVariant').value !== 'Other (Custom)');
     }
 
     function initOperatorCatalog() {
@@ -666,23 +631,31 @@
       fillSelect(document.getElementById('opCat'), Object.keys(OPERATOR_CATALOG), true);
       onOperatorCatChange();
     }
+    function onOperatorCatChange() {
+      const cat = document.getElementById('opCat').value;
+      fillSelect(document.getElementById('opMake'), Object.keys(OPERATOR_CATALOG[cat] || {}), true);
+      onOperatorMakeChange();
+    }
+    function onOperatorMakeChange() {
+      const cat = document.getElementById('opCat').value;
+      const make = document.getElementById('opMake').value;
+      document.getElementById('opMakeCustom').classList.toggle('hidden', make !== 'Other (Custom)');
+      fillSelect(document.getElementById('opModel'), (OPERATOR_CATALOG[cat] && OPERATOR_CATALOG[cat][make]) || [], true);
+      document.getElementById('opModelCustom').classList.toggle('hidden', document.getElementById('opModel').value !== 'Other (Custom)');
+    }
 
     function renderDriverLogs() {
-      const el = document.getElementById('driverLogsList');
-      if (!el) return;
-      el.innerHTML = STATE.driverLogs.slice(0, 8).map(l => `
+      document.getElementById('driverLogsList').innerHTML = STATE.driverLogs.slice(0, 8).map(l => `
         <div class="log-item">
-          <div><strong>${l.vehicleNo}</strong> — ${l.make} ${l.series} (${l.variant}) <span class="badge">${l.runType}</span></div>
+          <div><strong>${l.vehicleNo}</strong> — ${l.make} ${l.series} <span class="badge">${l.runType}</span></div>
           <div>Driver: ${l.driver} • KM: ${l.totalKm} • Trips: ${l.trips} • Diesel: ${l.diesel}L</div>
-          <div>Site: ${l.site} • Load: ${l.load} (${l.date})</div>
+          <div>Site: ${l.site} (${l.date})</div>
         </div>
       `).join('');
     }
 
     function renderOperatorLogs() {
-      const el = document.getElementById('operatorLogsList');
-      if (!el) return;
-      el.innerHTML = STATE.operatorLogs.slice(0, 8).map(l => `
+      document.getElementById('operatorLogsList').innerHTML = STATE.operatorLogs.slice(0, 8).map(l => `
         <div class="log-item">
           <div><strong>${l.category} — ${l.make} ${l.model} (${l.machineNo})</strong></div>
           <div>Operator: ${l.operator} • Hrs: ${l.totalHrs} • Diesel: ${l.diesel}L</div>
@@ -692,10 +665,8 @@
     }
 
     function renderGenericLogs() {
-      const el = document.getElementById('genericLogsList');
-      if (!el) return;
       const arr = STATE.genericLogs[activeGenericType] || [];
-      el.innerHTML = arr.slice(0, 8).map(l => `
+      document.getElementById('genericLogsList').innerHTML = arr.slice(0, 8).map(l => `
         <div class="log-item">
           <div><strong>${l.asset}</strong> • ${l.amount} (${l.date})</div>
           <div>${l.notes}</div>
@@ -703,33 +674,34 @@
       `).join('');
     }
 
-    function updateAdminLockUI() {
-      document.getElementById('adminLockBox').classList.toggle('hidden', adminUnlocked);
-      document.getElementById('adminPanel').classList.toggle('hidden', !adminUnlocked);
+    function renderAdminSummary() {
+      const g = STATE.genericLogs;
+      document.getElementById('adminSummary').innerHTML = `
+        <div class="log-item">Driver Logs: <strong>${STATE.driverLogs.length}</strong> • Operator Logs: <strong>${STATE.operatorLogs.length}</strong></div>
+        <div class="log-item">Diesel: <strong>${g.diesel.length}</strong> • Maint: <strong>${g.maintenance.length}</strong> • Services: <strong>${g.services.length}</strong> • Spares: <strong>${g.spares.length}</strong> • Adv: <strong>${g.advances.length}</strong></div>
+      `;
     }
 
-    function renderAdminSummary() {
-      if (!adminUnlocked) return;
-      const g = STATE.genericLogs;
-      const modeText = isValidExecUrl(SHEET_WEBAPP_URL)
-        ? 'Local + Google Sheet Sync Active'
-        : 'Local Only (Set valid /exec URL)';
-      document.getElementById('syncStatusText').textContent = 'Mode: ' + modeText;
-      document.getElementById('adminSummary').innerHTML = `
-        <div class="log-item">Driver Logs: <strong>${STATE.driverLogs.length}</strong></div>
-        <div class="log-item">Operator Logs: <strong>${STATE.operatorLogs.length}</strong></div>
-        <div class="log-item">Diesel: <strong>${g.diesel.length}</strong> • Maintenance: <strong>${g.maintenance.length}</strong> • Services: <strong>${g.services.length}</strong></div>
-        <div class="log-item">Spares: <strong>${g.spares.length}</strong> • Advances: <strong>${g.advances.length}</strong></div>
-      `;
+    function renderRolePermissions() {
+      const box = document.getElementById('rolePermissionsBox');
+      const roles = Object.keys(ROLE_LABELS).filter(r => r !== 'admin');
+      box.innerHTML = roles.map(role => {
+        const enabled = getAllowedModules(role);
+        const chips = ALL_MODULES.filter(m => m !== 'admin').map(mod => `
+          <label class="perm-chip">
+            <input type="checkbox" data-perm-role="${role}" data-perm-mod="${mod}" ${enabled.includes(mod) ? 'checked' : ''} />
+            ${mod}
+          </label>
+        `).join('');
+        return `<div class="log-item"><strong>${ROLE_LABELS[role]}</strong><div class="perm-row">${chips}</div></div>`;
+      }).join('');
     }
 
     function exportCsv() {
       const rows = [['Type', 'Date', 'Asset/No', 'Person', 'Details', 'Qty/Amount']];
       STATE.driverLogs.forEach(l => rows.push(['Driver', l.date, l.vehicleNo, l.driver, `${l.make} ${l.series} (${l.runType})`, l.diesel]));
       STATE.operatorLogs.forEach(l => rows.push(['Operator', l.date, l.machineNo, l.operator, `${l.category} ${l.make} ${l.model}`, l.diesel]));
-      Object.entries(STATE.genericLogs).forEach(([k, list]) => {
-        list.forEach(l => rows.push([k, l.date, l.asset, '', l.notes, l.amount]));
-      });
+      Object.entries(STATE.genericLogs).forEach(([k, list]) => list.forEach(l => rows.push([k, l.date, l.asset, '', l.notes, l.amount])));
       const csv = rows.map(r => r.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
       const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
@@ -741,6 +713,18 @@
       showToast('CSV exported');
     }
 
+    document.addEventListener('change', function (e) {
+      const cb = e.target.closest('[data-perm-role]');
+      if (!cb || !SESSION || SESSION.role !== 'admin') return;
+      const role = cb.getAttribute('data-perm-role');
+      const mod = cb.getAttribute('data-perm-mod');
+      const current = new Set(getAllowedModules(role));
+      if (cb.checked) current.add(mod); else current.delete(mod);
+      STATE.permissions[role] = Array.from(current);
+      saveState();
+      showToast(`${ROLE_LABELS[role]} permissions updated`);
+    });
+
     document.addEventListener('click', function (e) {
       const homeBtn = e.target.closest('[data-go-home]');
       if (homeBtn) { e.preventDefault(); goHome(); return; }
@@ -748,7 +732,7 @@
       if (modBtn) { e.preventDefault(); openModule(modBtn.getAttribute('data-open-module')); }
     });
 
-    // Basic deterrent (casual copy / view-source block)
+    // Basic deterrent (casual copy block)
     document.addEventListener('contextmenu', e => e.preventDefault());
     document.addEventListener('copy', e => e.preventDefault());
     document.addEventListener('keydown', e => {
@@ -758,21 +742,55 @@
     });
 
     document.addEventListener('DOMContentLoaded', function () {
-      try { initDriverCatalog(); } catch (err) { console.error(err); }
-      try { initOperatorCatalog(); } catch (err) { console.error(err); }
+      initDriverCatalog();
+      initOperatorCatalog();
+
+      document.getElementById('sendOtpBtn').addEventListener('click', function () {
+        const role = document.getElementById('loginRole').value;
+        const name = document.getElementById('loginName').value.trim();
+        const mobile = document.getElementById('loginMobile').value.trim();
+        if (!name || !/^\d{10}$/.test(mobile)) {
+          showToast('Enter valid Name and 10-digit Mobile No.');
+          return;
+        }
+        generatedOtp = role === 'admin' ? STATE.adminPin : String(Math.floor(1000 + Math.random() * 9000));
+        document.getElementById('otpBox').classList.remove('hidden');
+        document.getElementById('otpHint').textContent = role === 'admin'
+          ? 'Admin OTP / PIN required (Default: 1234)'
+          : `Demo OTP sent to ${mobile}: ${generatedOtp}`;
+        showToast('OTP generated');
+      });
+
+      document.getElementById('verifyOtpBtn').addEventListener('click', function () {
+        const entered = document.getElementById('loginOtpInput').value.trim();
+        if (!generatedOtp || entered !== generatedOtp) {
+          showToast('Invalid OTP');
+          return;
+        }
+        SESSION = {
+          role: document.getElementById('loginRole').value,
+          name: document.getElementById('loginName').value.trim(),
+          mobile: document.getElementById('loginMobile').value.trim()
+        };
+        document.getElementById('otpBox').classList.add('hidden');
+        document.getElementById('loginOtpInput').value = '';
+        generatedOtp = null;
+        showToast(`Welcome ${SESSION.name}`);
+        goHome();
+      });
+
+      document.getElementById('logoutBtn').addEventListener('click', function () {
+        SESSION = null;
+        generatedOtp = null;
+        goHome();
+        showToast('Logged out');
+      });
 
       document.getElementById('drvCat').addEventListener('change', onDriverCatChange);
       document.getElementById('drvMake').addEventListener('change', onDriverMakeChange);
       document.getElementById('drvSeries').addEventListener('change', onDriverSeriesChange);
-      document.getElementById('drvVariant').addEventListener('change', onDriverVariantChange);
-
-      document.getElementById('drvRunType').addEventListener('change', function () {
-        if (this.value === 'Long Run / Shifting') {
-          document.getElementById('drvTrips').value = '0';
-          if (!document.getElementById('drvLoad').value) {
-            document.getElementById('drvLoad').value = 'Long Run / Shifting';
-          }
-        }
+      document.getElementById('drvVariant').addEventListener('change', () => {
+        document.getElementById('drvVariantCustom').classList.toggle('hidden', document.getElementById('drvVariant').value !== 'Other (Custom)');
       });
 
       const calcKm = () => {
@@ -785,17 +803,10 @@
 
       document.getElementById('driverForm').addEventListener('submit', function (e) {
         e.preventDefault();
-        const make = document.getElementById('drvMake').value === 'Other (Custom)'
-          ? (document.getElementById('drvMakeCustom').value.trim() || 'Custom')
-          : document.getElementById('drvMake').value;
-        const series = document.getElementById('drvSeries').value === 'Other (Custom)'
-          ? (document.getElementById('drvSeriesCustom').value.trim() || 'Custom')
-          : document.getElementById('drvSeries').value;
-        const variant = document.getElementById('drvVariant').value === 'Other (Custom)'
-          ? (document.getElementById('drvVariantCustom').value.trim() || 'Custom')
-          : document.getElementById('drvVariant').value;
-
-        STATE.driverLogs.unshift({
+        const make = document.getElementById('drvMake').value === 'Other (Custom)' ? (document.getElementById('drvMakeCustom').value.trim() || 'Custom') : document.getElementById('drvMake').value;
+        const series = document.getElementById('drvSeries').value === 'Other (Custom)' ? (document.getElementById('drvSeriesCustom').value.trim() || 'Custom') : document.getElementById('drvSeries').value;
+        const variant = document.getElementById('drvVariant').value === 'Other (Custom)' ? (document.getElementById('drvVariantCustom').value.trim() || 'Custom') : document.getElementById('drvVariant').value;
+        const dLog = {
           date: new Date().toISOString().slice(0, 10),
           driver: document.getElementById('drvName').value.trim(),
           vehicleNo: document.getElementById('drvVehicleNo').value.trim(),
@@ -807,14 +818,10 @@
           diesel: Number(document.getElementById('drvDiesel').value || 0),
           site: document.getElementById('drvSite').value.trim(),
           load: document.getElementById('drvLoad').value.trim() || '—'
-        });
+        };
+        STATE.driverLogs.unshift(dLog);
         saveState();
-        const dLog = STATE.driverLogs[0];
-        syncRowToSheet('Driver_Logs', [
-          dLog.date, dLog.driver, dLog.vehicleNo, dLog.category,
-          dLog.make, dLog.series, dLog.variant, dLog.runType,
-          dLog.totalKm, dLog.trips, dLog.diesel, dLog.site, dLog.load
-        ]);
+        syncRowToSheet('Driver_Logs', [dLog.date, dLog.driver, dLog.vehicleNo, dLog.category, dLog.make, dLog.series, dLog.variant, dLog.runType, dLog.totalKm, dLog.trips, dLog.diesel, dLog.site, dLog.load]);
         e.target.reset();
         initDriverCatalog();
         renderDriverLogs();
@@ -823,7 +830,9 @@
 
       document.getElementById('opCat').addEventListener('change', onOperatorCatChange);
       document.getElementById('opMake').addEventListener('change', onOperatorMakeChange);
-      document.getElementById('opModel').addEventListener('change', onOperatorModelChange);
+      document.getElementById('opModel').addEventListener('change', () => {
+        document.getElementById('opModelCustom').classList.toggle('hidden', document.getElementById('opModel').value !== 'Other (Custom)');
+      });
 
       const calcHmr = () => {
         const o = parseFloat(document.getElementById('opOpenHmr').value) || 0;
@@ -835,14 +844,9 @@
 
       document.getElementById('operatorForm').addEventListener('submit', function (e) {
         e.preventDefault();
-        const make = document.getElementById('opMake').value === 'Other (Custom)'
-          ? (document.getElementById('opMakeCustom').value.trim() || 'Custom')
-          : document.getElementById('opMake').value;
-        const model = document.getElementById('opModel').value === 'Other (Custom)'
-          ? (document.getElementById('opModelCustom').value.trim() || 'Custom')
-          : document.getElementById('opModel').value;
-
-        STATE.operatorLogs.unshift({
+        const make = document.getElementById('opMake').value === 'Other (Custom)' ? (document.getElementById('opMakeCustom').value.trim() || 'Custom') : document.getElementById('opMake').value;
+        const model = document.getElementById('opModel').value === 'Other (Custom)' ? (document.getElementById('opModelCustom').value.trim() || 'Custom') : document.getElementById('opModel').value;
+        const oLog = {
           date: new Date().toISOString().slice(0, 10),
           operator: document.getElementById('opName').value.trim(),
           machineNo: document.getElementById('opMachineNo').value,
@@ -851,13 +855,10 @@
           totalHrs: document.getElementById('opTotalHmr').value,
           diesel: Number(document.getElementById('opDiesel').value || 0),
           site: document.getElementById('opSite').value.trim()
-        });
+        };
+        STATE.operatorLogs.unshift(oLog);
         saveState();
-        const oLog = STATE.operatorLogs[0];
-        syncRowToSheet('Operator_Logs', [
-          oLog.date, oLog.operator, oLog.machineNo, oLog.category,
-          oLog.make, oLog.model, oLog.totalHrs, oLog.diesel, oLog.site
-        ]);
+        syncRowToSheet('Operator_Logs', [oLog.date, oLog.operator, oLog.machineNo, oLog.category, oLog.make, oLog.model, oLog.totalHrs, oLog.diesel, oLog.site]);
         e.target.reset();
         initOperatorCatalog();
         renderOperatorLogs();
@@ -875,30 +876,10 @@
         if (!STATE.genericLogs[activeGenericType]) STATE.genericLogs[activeGenericType] = [];
         STATE.genericLogs[activeGenericType].unshift(entry);
         saveState();
-        const sheetName = (GEN_META[activeGenericType] && GEN_META[activeGenericType].sheet) || 'General_Logs';
-        syncRowToSheet(sheetName, [entry.date, entry.asset, entry.amount, entry.notes]);
+        syncRowToSheet((GEN_META[activeGenericType] && GEN_META[activeGenericType].sheet) || 'General_Logs', [entry.date, entry.asset, entry.amount, entry.notes]);
         e.target.reset();
         renderGenericLogs();
         showToast('Entry saved & synced');
-      });
-
-      document.getElementById('unlockAdminBtn').addEventListener('click', function () {
-        const pin = document.getElementById('adminPinInput').value.trim();
-        if (pin === (STATE.pin || '1234')) {
-          adminUnlocked = true;
-          document.getElementById('adminPinInput').value = '';
-          updateAdminLockUI();
-          renderAdminSummary();
-          showToast('Admin unlocked');
-        } else {
-          showToast('Invalid PIN');
-        }
-      });
-
-      document.getElementById('lockAdminBtn').addEventListener('click', function () {
-        adminUnlocked = false;
-        updateAdminLockUI();
-        showToast('Admin locked');
       });
 
       document.getElementById('exportCsvBtn').addEventListener('click', exportCsv);
