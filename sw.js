@@ -1,4 +1,4 @@
-const CACHE_NAME = 'company-fleet-v1';
+const CACHE_NAME = 'company-fleet-v4';
 const ASSETS = ['./', './index.html', './manifest.json', './1797262954933.png'];
 
 self.addEventListener('install', (e) => {
