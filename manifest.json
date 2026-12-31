@@ -7,12 +7,12 @@
   "theme_color": "#1d4ed8",
   "icons": [
     {
-      "src": "./1797262954933.png",
+      "src": "./logo.png",
       "sizes": "192x192",
       "type": "image/png"
     },
     {
-      "src": "./1797262954933.png",
+      "src": "./logo.png",
       "sizes": "512x512",
       "type": "image/png"
     }
