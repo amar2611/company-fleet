@@ -1,39 +1,12 @@
-name: Build Fleet APK
-
-on:
-  workflow_dispatch:
-
-jobs:
-  build:
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout repo
-        uses: actions/checkout@v4
-
-      - name: Setup JDK 17
-        uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: '17'
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: '20'
-
-      - name: Prepare TWA project with Bubblewrap
-        run: |
-          mkdir -p android-twa
-          cd android-twa
-          npx @bubblewrap/cli init --manifest=https://amar2611.github.io/company-fleet/manifest.json --directory=.
-
-      - name: Build release APK
-        run: |
-          cd android-twa
-          yes | npx @bubblewrap/cli build
-
-      - name: Upload APK artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: company-fleet-apk
-          path: android-twa/app-release-signed.apk
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "io.github.amar2611.company_fleet",
+      "sha256_cert_fingerprints": [
+        "YOUR_RELEASE_KEYSTORE_SHA256_FINGERPRINT"
+      ]
+    }
+  }
+]
