@@ -1,4 +1,5 @@
 {
+  "id": "/company-fleet/",
   "name": "Company Fleet",
   "short_name": "Company Fleet",
   "description": "Fleet management, vehicle running hours, maintenance tracking, and operational reporting web application.",
@@ -8,6 +9,7 @@
   "orientation": "portrait",
   "background_color": "#ffffff",
   "theme_color": "#0f172a",
+  "categories": ["business", "productivity"],
   "icons": [
     {
       "src": "/company-fleet/icons/icon-192x192.png",
