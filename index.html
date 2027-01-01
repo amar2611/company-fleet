@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Company Fleet — Role Login & Admin App</title>
+  <meta name="description" content="Fleet management, driver and operator logs, maintenance tracking, and admin controls." />
   <link rel="icon" type="image/png" href="./1797262954933.png" />
   <link rel="apple-touch-icon" href="./1797262954933.png" />
   <link rel="manifest" href="./manifest.json" />
@@ -608,7 +609,6 @@
         renderAdminAll();
         return;
       }
-
       activeGenericType = mod;
       const meta = GEN_META[mod] || { title: mod, sub: 'Log' };
       showSection('view-generic');
@@ -1183,6 +1183,14 @@
         renderGenericLogs();
         showToast('Entry saved & synced');
       });
+
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker
+            .register('./sw.js', { scope: './' })
+            .catch((err) => console.warn('SW registration failed:', err));
+        });
+      }
     }
 
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bootApp);
